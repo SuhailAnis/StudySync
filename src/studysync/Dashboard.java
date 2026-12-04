@@ -1,6 +1,8 @@
 
 package studysync;
 
+import planner.PlannerPanel;
+import planner.StudyPlannerManager;
 import javax.swing.*;
 import java.awt.*;
 
@@ -8,6 +10,7 @@ public class Dashboard extends JFrame {
 
     private CardLayout cardLayout;
     private JPanel contentPanel;
+    private PlannerPanel plannerPanel;
 
     public Dashboard() {
 
@@ -36,10 +39,11 @@ public class Dashboard extends JFrame {
         // Main content area
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
+        plannerPanel = new PlannerPanel();
 
         // Add application pages
         contentPanel.add(createHomePage(), "Dashboard");
-        contentPanel.add(createPage("Study Planner"), "Planner");
+        contentPanel.add(plannerPanel, "Planner");
         contentPanel.add(createPage("Quizzes"), "Quizzes");
         contentPanel.add(createPage("Flashcards"), "Flashcards");
         contentPanel.add(createPage("Performance Analytics"), "Progress");
@@ -86,9 +90,12 @@ public class Dashboard extends JFrame {
 
         button.setBackground(Theme.SELECTED);
 
-        button.addActionListener(e ->
-            cardLayout.show(contentPanel, page)
-        );
+        button.addActionListener(e -> {
+            if ("Dashboard".equals(page)) {
+                contentPanel.add(createHomePage(), "Dashboard");
+            }
+            cardLayout.show(contentPanel, page);
+        });
 
         return button;
     }
@@ -139,14 +146,15 @@ public class Dashboard extends JFrame {
         header.add(welcome);
         header.add(subtitle);
 
-        // Dashboard cards
+        // Dashboard cards synced with StudyPlannerManager
+        StudyPlannerManager pm = plannerPanel.getManager();
         JPanel cards = new JPanel(new GridLayout(2, 2, 20, 20));
         cards.setOpaque(false);
 
-        cards.add(createCard("Study Tasks", "0 Pending"));
-        cards.add(createCard("Subjects", "0 Subjects"));
+        cards.add(createCard("Study Tasks", pm.getPendingCount() + " Pending"));
+        cards.add(createCard("Subjects", pm.getSubjectCount() + " Subjects"));
         cards.add(createCard("Quiz Average", "N/A"));
-        cards.add(createCard("Completed Tasks", "0 Completed"));
+        cards.add(createCard("Completed Tasks", pm.getCompletedCount() + " Completed"));
 
         home.add(header, BorderLayout.NORTH);
         home.add(cards, BorderLayout.CENTER);
