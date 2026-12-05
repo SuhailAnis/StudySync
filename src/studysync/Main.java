@@ -1,7 +1,9 @@
-
 package studysync;
 
 import javax.swing.*;
+import java.io.IOException;
+import account.AccountManager;
+import account.LoginPage;
 
 public class Main {
 
@@ -9,10 +11,25 @@ public class Main {
 
         SwingUtilities.invokeLater(() -> {
 
-            Dashboard dashboard = new Dashboard();
+            try {
 
-            dashboard.setVisible(true);
+                AccountManager accountManager =
+                    new AccountManager();
 
+                LoginPage loginPage =
+                    new LoginPage(accountManager);
+
+                loginPage.setVisible(true);
+
+            } catch (IOException e) {
+
+                JOptionPane.showMessageDialog(
+                    null,
+                    "Unable to load student accounts.",
+                    "System Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
         });
     }
 }

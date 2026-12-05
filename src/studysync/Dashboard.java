@@ -1,6 +1,10 @@
 
 package studysync;
 
+import account.Student;
+import account.AccountManager;
+import account.ProfilePanel;
+import account.LoginPage;
 import javax.swing.*;
 import java.awt.*;
 
@@ -8,11 +12,19 @@ public class Dashboard extends JFrame {
 
     private CardLayout cardLayout;
     private JPanel contentPanel;
+    private final Student student;
+    private final AccountManager accountManager;
+    private JLabel welcomeLabel;
 
-    public Dashboard() {
+    public Dashboard(Student student,
+                     AccountManager accountManager) {
+
+        this.student = student;
+        this.accountManager = accountManager;
 
         setTitle("StudySync - Student Learning Platform");
         setSize(1200, 750);
+        setMinimumSize(new Dimension(900, 600));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
@@ -22,6 +34,7 @@ public class Dashboard extends JFrame {
         sidebar.setBackground(Theme.PRIMARY);
         sidebar.setPreferredSize(new Dimension(230, 750));
         sidebar.setLayout(new GridLayout(10, 1, 0, 8));
+
         sidebar.setBorder(
             BorderFactory.createEmptyBorder(20, 15, 20, 15)
         );
@@ -39,12 +52,31 @@ public class Dashboard extends JFrame {
 
         // Add application pages
         contentPanel.add(createHomePage(), "Dashboard");
-        contentPanel.add(createPage("Study Planner"), "Planner");
-        contentPanel.add(createPage("Quizzes"), "Quizzes");
-        contentPanel.add(createPage("Flashcards"), "Flashcards");
-        contentPanel.add(createPage("Performance Analytics"), "Progress");
-        contentPanel.add(createPage("AI Study Assistant"), "AI");
-        contentPanel.add(createPage("My Profile"), "Profile");
+
+        contentPanel.add(
+            createPage("Study Planner"), "Planner"
+        );
+
+        contentPanel.add(
+            createPage("Quizzes"), "Quizzes"
+        );
+
+        contentPanel.add(
+            createPage("Flashcards"), "Flashcards"
+        );
+
+        contentPanel.add(
+            createPage("Performance Analytics"), "Progress"
+        );
+
+        contentPanel.add(
+            createPage("AI Study Assistant"), "AI"
+        );
+
+        contentPanel.add(
+            new ProfilePanel(student, accountManager),
+            "Profile"
+        );
 
         // Navigation buttons
         sidebar.add(createNavButton("Dashboard", "Dashboard"));
@@ -55,23 +87,12 @@ public class Dashboard extends JFrame {
         sidebar.add(createNavButton("AI Assistant", "AI"));
         sidebar.add(createNavButton("My Profile", "Profile"));
 
-        // Exit button
-        JButton exitButton = Theme.createButton("Exit");
+        // Logout button
+        JButton logoutButton = Theme.createButton("Logout");
 
-        exitButton.addActionListener(e -> {
-            int choice = JOptionPane.showConfirmDialog(
-                this,
-                "Are you sure you want to exit?",
-                "Exit StudySync",
-                JOptionPane.YES_NO_OPTION
-            );
+        logoutButton.addActionListener(e -> logout());
 
-            if (choice == JOptionPane.YES_OPTION) {
-                dispose();
-            }
-        });
-
-        sidebar.add(exitButton);
+        sidebar.add(logoutButton);
 
         add(sidebar, BorderLayout.WEST);
         add(contentPanel, BorderLayout.CENTER);
@@ -83,14 +104,57 @@ public class Dashboard extends JFrame {
     private JButton createNavButton(String text, String page) {
 
         JButton button = Theme.createButton(text);
-
         button.setBackground(Theme.SELECTED);
 
-        button.addActionListener(e ->
-            cardLayout.show(contentPanel, page)
-        );
+        button.addActionListener(e -> {
+
+            if (page.equals("Dashboard")) {
+                refreshDashboard();
+            }
+
+            cardLayout.show(contentPanel, page);
+        });
 
         return button;
+    }
+
+    // Refresh dashboard information
+    public void refreshDashboard() {
+
+        welcomeLabel.setText(
+            "Welcome, " + student.getName() + "!"
+        );
+    }
+
+    // Return the currently logged-in student
+    public Student getCurrentStudent() {
+        return student;
+    }
+
+    // Return the current student's ID
+    public String getCurrentStudentId() {
+        return student.getStudentId();
+    }
+
+    // Logout functionality
+    private void logout() {
+
+        int choice = JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to log out?",
+            "Confirm Logout",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (choice == JOptionPane.YES_OPTION) {
+
+            LoginPage loginPage =
+                new LoginPage(accountManager);
+
+            loginPage.setVisible(true);
+
+            dispose();
+        }
     }
 
     // Create temporary module pages
@@ -107,7 +171,27 @@ public class Dashboard extends JFrame {
         label.setFont(Theme.TITLE_FONT);
         label.setForeground(Theme.TEXT);
 
-        panel.add(label, BorderLayout.CENTER);
+        JLabel message = new JLabel(
+            "Module under development",
+            SwingConstants.CENTER
+        );
+
+        message.setFont(Theme.BODY_FONT);
+        message.setForeground(Theme.SECONDARY_TEXT);
+
+        JPanel placeholder = new JPanel(
+            new GridLayout(2, 1, 0, 10)
+        );
+
+        placeholder.setOpaque(false);
+        placeholder.add(label);
+        placeholder.add(message);
+
+        JPanel center = new JPanel(new GridBagLayout());
+        center.setOpaque(false);
+        center.add(placeholder);
+
+        panel.add(center, BorderLayout.CENTER);
 
         return panel;
     }
@@ -115,19 +199,25 @@ public class Dashboard extends JFrame {
     // Create main dashboard page
     private JPanel createHomePage() {
 
-        JPanel home = new JPanel(new BorderLayout(20, 20));
+        JPanel home = new JPanel(
+            new BorderLayout(20, 20)
+        );
 
         home.setBackground(Theme.BACKGROUND);
+
         home.setBorder(
             BorderFactory.createEmptyBorder(30, 30, 30, 30)
         );
 
-        JPanel header = new JPanel(new GridLayout(2, 1));
+        JPanel header = new JPanel(new GridLayout(3, 1, 0, 5));
         header.setOpaque(false);
 
-        JLabel welcome = new JLabel("Welcome to StudySync!");
-        welcome.setFont(Theme.TITLE_FONT);
-        welcome.setForeground(Theme.TEXT);
+        welcomeLabel = new JLabel(
+            "Welcome, " + student.getName() + "!"
+        );
+
+        welcomeLabel.setFont(Theme.TITLE_FONT);
+        welcomeLabel.setForeground(Theme.TEXT);
 
         JLabel subtitle = new JLabel(
             "Plan smarter. Learn better. Achieve more."
@@ -136,11 +226,22 @@ public class Dashboard extends JFrame {
         subtitle.setFont(Theme.BODY_FONT);
         subtitle.setForeground(Theme.SECONDARY_TEXT);
 
-        header.add(welcome);
+        JLabel studentIdLabel = new JLabel(
+            "Student ID: " + student.getStudentId()
+        );
+
+        studentIdLabel.setFont(Theme.BODY_FONT);
+        studentIdLabel.setForeground(Theme.SECONDARY_TEXT);
+
+        header.add(welcomeLabel);
         header.add(subtitle);
+        header.add(studentIdLabel);
 
         // Dashboard cards
-        JPanel cards = new JPanel(new GridLayout(2, 2, 20, 20));
+        JPanel cards = new JPanel(
+            new GridLayout(2, 2, 20, 20)
+        );
+
         cards.setOpaque(false);
 
         cards.add(createCard("Study Tasks", "0 Pending"));
@@ -158,8 +259,8 @@ public class Dashboard extends JFrame {
     private JPanel createCard(String title, String value) {
 
         JPanel card = new JPanel(new GridLayout(2, 1));
-
         card.setBackground(Theme.WHITE);
+
         card.setBorder(
             BorderFactory.createEmptyBorder(25, 25, 25, 25)
         );

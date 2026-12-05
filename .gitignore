@@ -4,3 +4,5 @@ out/
 build/
 .env
 *.log
+data/students.txt
+data/students-*.tmp
