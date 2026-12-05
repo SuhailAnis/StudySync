@@ -5,6 +5,8 @@ import account.Student;
 import account.AccountManager;
 import account.ProfilePanel;
 import account.LoginPage;
+import planner.PlannerPanel;
+import planner.StudyPlannerManager;
 import javax.swing.*;
 import java.awt.*;
 
@@ -14,7 +16,12 @@ public class Dashboard extends JFrame {
     private JPanel contentPanel;
     private final Student student;
     private final AccountManager accountManager;
+    private PlannerPanel plannerPanel;
+
     private JLabel welcomeLabel;
+    private JLabel pendingLabel;
+    private JLabel subjectsLabel;
+    private JLabel completedLabel;
 
     public Dashboard(Student student,
                      AccountManager accountManager) {
@@ -50,28 +57,16 @@ public class Dashboard extends JFrame {
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
 
+        // Connect planner to the logged-in student
+        plannerPanel = new PlannerPanel(student.getStudentId());
+
         // Add application pages
         contentPanel.add(createHomePage(), "Dashboard");
-
-        contentPanel.add(
-            createPage("Study Planner"), "Planner"
-        );
-
-        contentPanel.add(
-            createPage("Quizzes"), "Quizzes"
-        );
-
-        contentPanel.add(
-            createPage("Flashcards"), "Flashcards"
-        );
-
-        contentPanel.add(
-            createPage("Performance Analytics"), "Progress"
-        );
-
-        contentPanel.add(
-            createPage("AI Study Assistant"), "AI"
-        );
+        contentPanel.add(plannerPanel, "Planner");
+        contentPanel.add(createPage("Quizzes"), "Quizzes");
+        contentPanel.add(createPage("Flashcards"), "Flashcards");
+        contentPanel.add(createPage("Performance Analytics"), "Progress");
+        contentPanel.add(createPage("AI Study Assistant"), "AI");
 
         contentPanel.add(
             new ProfilePanel(student, accountManager),
@@ -89,7 +84,6 @@ public class Dashboard extends JFrame {
 
         // Logout button
         JButton logoutButton = Theme.createButton("Logout");
-
         logoutButton.addActionListener(e -> logout());
 
         sidebar.add(logoutButton);
@@ -97,6 +91,7 @@ public class Dashboard extends JFrame {
         add(sidebar, BorderLayout.WEST);
         add(contentPanel, BorderLayout.CENTER);
 
+        refreshDashboard();
         cardLayout.show(contentPanel, "Dashboard");
     }
 
@@ -108,7 +103,7 @@ public class Dashboard extends JFrame {
 
         button.addActionListener(e -> {
 
-            if (page.equals("Dashboard")) {
+            if ("Dashboard".equals(page)) {
                 refreshDashboard();
             }
 
@@ -118,20 +113,32 @@ public class Dashboard extends JFrame {
         return button;
     }
 
-    // Refresh dashboard information
+    // Refresh student information and planner statistics
     public void refreshDashboard() {
 
         welcomeLabel.setText(
             "Welcome, " + student.getName() + "!"
         );
+
+        StudyPlannerManager pm = plannerPanel.getManager();
+
+        pendingLabel.setText(
+            pm.getPendingCount() + " Pending"
+        );
+
+        subjectsLabel.setText(
+            pm.getSubjectCount() + " Subjects"
+        );
+
+        completedLabel.setText(
+            pm.getCompletedCount() + " Completed"
+        );
     }
 
-    // Return the currently logged-in student
     public Student getCurrentStudent() {
         return student;
     }
 
-    // Return the current student's ID
     public String getCurrentStudentId() {
         return student.getStudentId();
     }
@@ -152,20 +159,18 @@ public class Dashboard extends JFrame {
                 new LoginPage(accountManager);
 
             loginPage.setVisible(true);
-
             dispose();
         }
     }
 
-    // Create temporary module pages
+    // Temporary pages for unfinished modules
     private JPanel createPage(String title) {
 
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Theme.BACKGROUND);
 
         JLabel label = new JLabel(
-            title,
-            SwingConstants.CENTER
+            title, SwingConstants.CENTER
         );
 
         label.setFont(Theme.TITLE_FONT);
@@ -209,7 +214,10 @@ public class Dashboard extends JFrame {
             BorderFactory.createEmptyBorder(30, 30, 30, 30)
         );
 
-        JPanel header = new JPanel(new GridLayout(3, 1, 0, 5));
+        JPanel header = new JPanel(
+            new GridLayout(3, 1, 0, 5)
+        );
+
         header.setOpaque(false);
 
         welcomeLabel = new JLabel(
@@ -237,17 +245,21 @@ public class Dashboard extends JFrame {
         header.add(subtitle);
         header.add(studentIdLabel);
 
-        // Dashboard cards
+        // Dashboard statistics
         JPanel cards = new JPanel(
             new GridLayout(2, 2, 20, 20)
         );
 
         cards.setOpaque(false);
 
-        cards.add(createCard("Study Tasks", "0 Pending"));
-        cards.add(createCard("Subjects", "0 Subjects"));
-        cards.add(createCard("Quiz Average", "N/A"));
-        cards.add(createCard("Completed Tasks", "0 Completed"));
+        pendingLabel = new JLabel("0 Pending");
+        subjectsLabel = new JLabel("0 Subjects");
+        completedLabel = new JLabel("0 Completed");
+
+        cards.add(createCard("Study Tasks", pendingLabel));
+        cards.add(createCard("Subjects", subjectsLabel));
+        cards.add(createCard("Quiz Average", new JLabel("N/A")));
+        cards.add(createCard("Completed Tasks", completedLabel));
 
         home.add(header, BorderLayout.NORTH);
         home.add(cards, BorderLayout.CENTER);
@@ -256,7 +268,7 @@ public class Dashboard extends JFrame {
     }
 
     // Create dashboard information cards
-    private JPanel createCard(String title, String value) {
+    private JPanel createCard(String title, JLabel valueLabel) {
 
         JPanel card = new JPanel(new GridLayout(2, 1));
         card.setBackground(Theme.WHITE);
@@ -269,7 +281,6 @@ public class Dashboard extends JFrame {
         titleLabel.setFont(Theme.HEADING_FONT);
         titleLabel.setForeground(Theme.SECONDARY_TEXT);
 
-        JLabel valueLabel = new JLabel(value);
         valueLabel.setFont(Theme.TITLE_FONT);
         valueLabel.setForeground(Theme.ACCENT);
 

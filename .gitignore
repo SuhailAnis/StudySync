@@ -6,3 +6,5 @@ build/
 *.log
 data/students.txt
 data/students-*.tmp
+data/planner_tasks*.txt
+data/planner_subjects*.txt
