@@ -3,11 +3,12 @@ package studysync;
 import javax.swing.*;
 import java.awt.*;
 import analytics.AnalyticsPanel;
+import analytics.AIAssistantPanel;
 
 public class Dashboard extends JFrame {
 
-    private final CardLayout cardLayout = new CardLayout();
-    private final JPanel contentPanel = new JPanel(cardLayout);
+    private final CardLayout layout = new CardLayout();
+    private final JPanel pages = new JPanel(layout);
 
     public Dashboard() {
         setTitle("StudySync - Student Learning Platform");
@@ -26,43 +27,42 @@ public class Dashboard extends JFrame {
         logo.setForeground(Theme.WHITE);
         sidebar.add(logo);
 
-        contentPanel.setBackground(Theme.BACKGROUND);
-        contentPanel.add(createHomePage(), "Dashboard");
-        contentPanel.add(createPage("Study Planner"), "Planner");
-        contentPanel.add(createPage("Quizzes"), "Quizzes");
-        contentPanel.add(createPage("Flashcards"), "Flashcards");
+        pages.add(homePage(), "Dashboard");
+        pages.add(page("Study Planner"), "Planner");
+        pages.add(page("Quizzes"), "Quizzes");
+        pages.add(page("Flashcards"), "Flashcards");
 
-        // Temporary test ID matching the sample results file.
-        contentPanel.add(new AnalyticsPanel("ST0001"), "Progress");
+        // Temporary ID matching the sample results.
+        pages.add(new AnalyticsPanel("ST0001"), "Progress");
+        pages.add(new AIAssistantPanel("ST0001"), "AI");
 
-        contentPanel.add(createPage("AI Study Assistant"), "AI");
-        contentPanel.add(createPage("My Profile"), "Profile");
+        pages.add(page("My Profile"), "Profile");
 
-        sidebar.add(createNavButton("Dashboard", "Dashboard"));
-        sidebar.add(createNavButton("Study Planner", "Planner"));
-        sidebar.add(createNavButton("Quizzes", "Quizzes"));
-        sidebar.add(createNavButton("Flashcards", "Flashcards"));
-        sidebar.add(createNavButton("Progress", "Progress"));
-        sidebar.add(createNavButton("AI Assistant", "AI"));
-        sidebar.add(createNavButton("My Profile", "Profile"));
+        sidebar.add(button("Dashboard", "Dashboard"));
+        sidebar.add(button("Study Planner", "Planner"));
+        sidebar.add(button("Quizzes", "Quizzes"));
+        sidebar.add(button("Flashcards", "Flashcards"));
+        sidebar.add(button("Progress", "Progress"));
+        sidebar.add(button("AI Assistant", "AI"));
+        sidebar.add(button("My Profile", "Profile"));
 
         JButton exit = Theme.createButton("Exit");
         exit.addActionListener(e -> dispose());
         sidebar.add(exit);
 
         add(sidebar, BorderLayout.WEST);
-        add(contentPanel, BorderLayout.CENTER);
-        cardLayout.show(contentPanel, "Dashboard");
+        add(pages, BorderLayout.CENTER);
+        layout.show(pages, "Dashboard");
     }
 
-    private JButton createNavButton(String text, String page) {
-        JButton button = Theme.createButton(text);
-        button.setBackground(Theme.SELECTED);
-        button.addActionListener(e -> cardLayout.show(contentPanel, page));
-        return button;
+    private JButton button(String text, String page) {
+        JButton b = Theme.createButton(text);
+        b.setBackground(Theme.SELECTED);
+        b.addActionListener(e -> layout.show(pages, page));
+        return b;
     }
 
-    private JPanel createPage(String title) {
+    private JPanel page(String title) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Theme.BACKGROUND);
 
@@ -74,7 +74,7 @@ public class Dashboard extends JFrame {
         return panel;
     }
 
-    private JPanel createHomePage() {
+    private JPanel homePage() {
         JPanel panel = new JPanel(new BorderLayout(20, 20));
         panel.setBackground(Theme.BACKGROUND);
         panel.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
@@ -83,7 +83,8 @@ public class Dashboard extends JFrame {
         title.setFont(Theme.TITLE_FONT);
         title.setForeground(Theme.TEXT);
 
-        JLabel subtitle = new JLabel("Plan smarter. Learn better. Achieve more.");
+        JLabel subtitle = new JLabel(
+                "Plan smarter. Learn better. Achieve more.");
         subtitle.setFont(Theme.BODY_FONT);
         subtitle.setForeground(Theme.SECONDARY_TEXT);
 
@@ -94,31 +95,31 @@ public class Dashboard extends JFrame {
 
         JPanel cards = new JPanel(new GridLayout(2, 2, 20, 20));
         cards.setOpaque(false);
-        cards.add(createCard("Study Tasks", "0 Pending"));
-        cards.add(createCard("Subjects", "0 Subjects"));
-        cards.add(createCard("Quiz Average", "N/A"));
-        cards.add(createCard("Completed Tasks", "0 Completed"));
+        cards.add(card("Study Tasks", "0 Pending"));
+        cards.add(card("Subjects", "0 Subjects"));
+        cards.add(card("Quiz Average", "N/A"));
+        cards.add(card("Completed Tasks", "0 Completed"));
 
         panel.add(header, BorderLayout.NORTH);
         panel.add(cards, BorderLayout.CENTER);
         return panel;
     }
 
-    private JPanel createCard(String title, String value) {
-        JPanel card = new JPanel(new GridLayout(2, 1));
-        card.setBackground(Theme.WHITE);
-        card.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
+    private JPanel card(String title, String value) {
+        JPanel panel = new JPanel(new GridLayout(2, 1));
+        panel.setBackground(Theme.WHITE);
+        panel.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
 
-        JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(Theme.HEADING_FONT);
-        titleLabel.setForeground(Theme.SECONDARY_TEXT);
+        JLabel t = new JLabel(title);
+        t.setFont(Theme.HEADING_FONT);
+        t.setForeground(Theme.SECONDARY_TEXT);
 
-        JLabel valueLabel = new JLabel(value);
-        valueLabel.setFont(Theme.TITLE_FONT);
-        valueLabel.setForeground(Theme.ACCENT);
+        JLabel v = new JLabel(value);
+        v.setFont(Theme.TITLE_FONT);
+        v.setForeground(Theme.ACCENT);
 
-        card.add(titleLabel);
-        card.add(valueLabel);
-        return card;
+        panel.add(t);
+        panel.add(v);
+        return panel;
     }
 }
