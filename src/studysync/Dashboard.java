@@ -1,9 +1,11 @@
+
 package studysync;
 
 import account.Student;
 import account.AccountManager;
 import account.ProfilePanel;
 import account.LoginPage;
+
 import planner.PlannerPanel;
 import planner.StudyPlannerManager;
 
@@ -13,13 +15,17 @@ import quiz.QuizResult;
 import quiz.DataFileException;
 import quiz.QuestionBankFullException;
 
+import analytics.PerformanceAnalyzer;
+import analytics.AnalyticsPanel;
+import analytics.AIAssistantPanel;
+
 import javax.swing.*;
 import java.awt.*;
 
 public class Dashboard extends JFrame {
 
-    private CardLayout cardLayout;
-    private JPanel contentPanel;
+    private final CardLayout cardLayout = new CardLayout();
+    private final JPanel contentPanel = new JPanel(cardLayout);
 
     private final Student student;
     private final AccountManager accountManager;
@@ -27,6 +33,10 @@ public class Dashboard extends JFrame {
     private PlannerPanel plannerPanel;
     private QuizManager quizManager;
     private QuizModulePanel quizModulePanel;
+
+    private PerformanceAnalyzer performanceAnalyzer;
+    private AnalyticsPanel analyticsPanel;
+    private AIAssistantPanel aiAssistantPanel;
 
     private JLabel welcomeLabel;
     private JLabel pendingLabel;
@@ -47,150 +57,209 @@ public class Dashboard extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        // Navigation sidebar
-        JPanel sidebar = new JPanel();
+        // Sidebar
+
+        JPanel sidebar = new JPanel(
+                new GridLayout(9, 1, 0, 8));
+
         sidebar.setBackground(Theme.PRIMARY);
         sidebar.setPreferredSize(new Dimension(230, 750));
-        sidebar.setLayout(new GridLayout(10, 1, 0, 8));
 
         sidebar.setBorder(
-            BorderFactory.createEmptyBorder(20, 15, 20, 15)
-        );
+                BorderFactory.createEmptyBorder(
+                        20, 15, 20, 15));
 
-        JLabel logo = new JLabel("StudySync");
+        JLabel logo = new JLabel(
+                "StudySync", SwingConstants.CENTER);
+
         logo.setFont(Theme.TITLE_FONT);
         logo.setForeground(Theme.WHITE);
-        logo.setHorizontalAlignment(SwingConstants.CENTER);
 
         sidebar.add(logo);
 
-        // Main content area
-        cardLayout = new CardLayout();
-        contentPanel = new JPanel(cardLayout);
+        // Member 2: Study Planner
 
-        // Connect planner to the logged-in student
-        plannerPanel = new PlannerPanel(student.getStudentId());
+        plannerPanel = new PlannerPanel(
+                student.getStudentId());
 
-        // Connect quiz module to the logged-in student
+        // Member 3: Interactive Learning
+
         try {
 
             quizManager = new QuizManager("data");
 
             quizModulePanel = new QuizModulePanel(
-                quizManager,
-                student.getStudentId()
-            );
+                    quizManager,
+                    student.getStudentId());
 
-        } catch (DataFileException | QuestionBankFullException e) {
+        } catch (DataFileException |
+                 QuestionBankFullException e) {
 
             JOptionPane.showMessageDialog(
-                this,
-                "Could not load quiz module: " + e.getMessage(),
-                "Quiz Error",
-                JOptionPane.ERROR_MESSAGE
-            );
+                    this,
+                    "Could not load quiz module: "
+                            + e.getMessage(),
+                    "Quiz Error",
+                    JOptionPane.ERROR_MESSAGE);
 
             quizManager = null;
         }
 
-        // Add application pages
-        contentPanel.add(createHomePage(), "Dashboard");
-        contentPanel.add(plannerPanel, "Planner");
+        // Member 1: Dashboard
 
-        // Quiz and flashcard module
+        contentPanel.add(
+                createHomePage(), "Dashboard");
+
+        contentPanel.add(
+                plannerPanel, "Planner");
+
+        // Interactive Learning page
+
         if (quizModulePanel != null) {
-            
-            contentPanel.add(quizModulePanel, "Interactive Learning");
+
+            contentPanel.add(
+                    quizModulePanel,
+                    "Interactive Learning");
+
         } else {
 
             contentPanel.add(
-                createPage("Quiz Module Unavailable"),
-                "Interactive Learning"
-            );
+                    createPage("Quiz Module Unavailable"),
+                    "Interactive Learning");
         }
 
-        // Member 4 modules
-        contentPanel.add(
-            createPage("Performance Analytics"),
-            "Progress"
-        );
+        // Member 4: Performance Analytics and AI
+
+        if (quizManager != null) {
+
+            performanceAnalyzer = new PerformanceAnalyzer(
+                    student.getStudentId(),
+                    plannerPanel.getManager(),
+                    quizManager);
+
+            analyticsPanel = new AnalyticsPanel(
+                    performanceAnalyzer);
+
+            aiAssistantPanel = new AIAssistantPanel(
+                    performanceAnalyzer);
+
+            contentPanel.add(
+                    analyticsPanel, "Progress");
+
+            contentPanel.add(
+                    aiAssistantPanel, "AI");
+
+        } else {
+
+            contentPanel.add(
+                    createPage("Performance Analytics Unavailable"),
+                    "Progress");
+
+            contentPanel.add(
+                    createPage("AI Study Assistant Unavailable"),
+                    "AI");
+        }
+
+        // Member 1: Student Profile
 
         contentPanel.add(
-            createPage("AI Study Assistant"),
-            "AI"
-        );
-
-        contentPanel.add(
-            new ProfilePanel(student, accountManager),
-            "Profile"
-        );
+                new ProfilePanel(student, accountManager),
+                "Profile");
 
         // Navigation buttons
-        sidebar.add(createNavButton("Dashboard", "Dashboard"));
-        sidebar.add(createNavButton("Study Planner", "Planner"));
-        sidebar.add(createNavButton("Interactive Learning", "Interactive Learning"));
-        sidebar.add(createNavButton("Progress", "Progress"));
-        sidebar.add(createNavButton("AI Assistant", "AI"));
-        sidebar.add(createNavButton("My Profile", "Profile"));
+
+        sidebar.add(createNavButton(
+                "Dashboard", "Dashboard"));
+
+        sidebar.add(createNavButton(
+                "Study Planner", "Planner"));
+
+        sidebar.add(createNavButton(
+                "Interactive Learning", "Interactive Learning"));
+
+        sidebar.add(createNavButton(
+                "Progress", "Progress"));
+
+        sidebar.add(createNavButton(
+                "AI Assistant", "AI"));
+
+        sidebar.add(createNavButton(
+                "My Profile", "Profile"));
 
         // Logout button
+
         JButton logoutButton = Theme.createButton("Logout");
+
         logoutButton.addActionListener(e -> logout());
 
         sidebar.add(logoutButton);
+
+        // Add sidebar and content
 
         add(sidebar, BorderLayout.WEST);
         add(contentPanel, BorderLayout.CENTER);
 
         refreshDashboard();
+
         cardLayout.show(contentPanel, "Dashboard");
     }
 
-    // Create navigation buttons
+    // Navigation buttons
+
     private JButton createNavButton(String text, String page) {
 
-    JButton button = Theme.createButton(text);
-    button.setBackground(Theme.SELECTED);
+        JButton button = Theme.createButton(text);
 
-    button.addActionListener(e -> {
+        button.setBackground(Theme.SELECTED);
 
-        if ("Dashboard".equals(page)) {
-            refreshDashboard();
-        }
+        button.addActionListener(e -> {
 
-        cardLayout.show(contentPanel, page);
-    });
+            if ("Dashboard".equals(page)) {
 
-    return button;
-}
-    
+                refreshDashboard();
+
+            } else if ("Progress".equals(page)) {
+
+                if (analyticsPanel != null) {
+                    analyticsPanel.refreshAnalytics();
+                }
+
+            } else if ("AI".equals(page)) {
+
+                if (aiAssistantPanel != null) {
+                    aiAssistantPanel.refreshRecommendation();
+                }
+            }
+
+            cardLayout.show(contentPanel, page);
+        });
+
+        return button;
+    }
 
     // Refresh dashboard statistics
+
     public void refreshDashboard() {
 
         welcomeLabel.setText(
-            "Welcome, " + student.getName() + "!"
-        );
+                "Welcome, " + student.getName() + "!");
 
         StudyPlannerManager pm = plannerPanel.getManager();
 
         pendingLabel.setText(
-            pm.getPendingCount() + " Pending"
-        );
+                pm.getPendingCount() + " Pending");
 
         subjectsLabel.setText(
-            pm.getSubjectCount() + " Subjects"
-        );
+                pm.getSubjectCount() + " Subjects");
 
         completedLabel.setText(
-            pm.getCompletedCount() + " Completed"
-        );
+                pm.getCompletedCount() + " Completed");
 
-        // Update quiz average
         updateQuizAverage();
     }
 
-    // Calculate the logged-in student's quiz average
+    // Calculate student's quiz average
+
     private void updateQuizAverage() {
 
         if (quizManager == null) {
@@ -200,7 +269,7 @@ public class Dashboard extends JFrame {
         }
 
         QuizResult[] results =
-            quizManager.getResults(student.getStudentId());
+                quizManager.getResults(student.getStudentId());
 
         if (results.length == 0) {
 
@@ -218,9 +287,10 @@ public class Dashboard extends JFrame {
         double average = totalPercentage / results.length;
 
         quizAverageLabel.setText(
-            String.format("%.1f%%", average)
-        );
+                String.format("%.1f%%", average));
     }
+
+    // Current student information
 
     public Student getCurrentStudent() {
 
@@ -233,55 +303,56 @@ public class Dashboard extends JFrame {
     }
 
     // Logout functionality
+
     private void logout() {
 
         int choice = JOptionPane.showConfirmDialog(
-            this,
-            "Are you sure you want to log out?",
-            "Confirm Logout",
-            JOptionPane.YES_NO_OPTION
-        );
+                this,
+                "Are you sure you want to log out?",
+                "Confirm Logout",
+                JOptionPane.YES_NO_OPTION);
 
         if (choice == JOptionPane.YES_OPTION) {
 
             LoginPage loginPage =
-                new LoginPage(accountManager);
+                    new LoginPage(accountManager);
 
             loginPage.setVisible(true);
+
             dispose();
         }
     }
 
-    // Temporary pages for unfinished modules
+    // Fallback page
+
     private JPanel createPage(String title) {
 
         JPanel panel = new JPanel(new BorderLayout());
+
         panel.setBackground(Theme.BACKGROUND);
 
         JLabel label = new JLabel(
-            title, SwingConstants.CENTER
-        );
+                title, SwingConstants.CENTER);
 
         label.setFont(Theme.TITLE_FONT);
         label.setForeground(Theme.TEXT);
 
         JLabel message = new JLabel(
-            "Module under development",
-            SwingConstants.CENTER
-        );
+                "This module could not be loaded.",
+                SwingConstants.CENTER);
 
         message.setFont(Theme.BODY_FONT);
         message.setForeground(Theme.SECONDARY_TEXT);
 
         JPanel placeholder = new JPanel(
-            new GridLayout(2, 1, 0, 10)
-        );
+                new GridLayout(2, 1, 0, 10));
 
         placeholder.setOpaque(false);
         placeholder.add(label);
         placeholder.add(message);
 
         JPanel center = new JPanel(new GridBagLayout());
+
         center.setOpaque(false);
         center.add(placeholder);
 
@@ -290,42 +361,38 @@ public class Dashboard extends JFrame {
         return panel;
     }
 
-    // Create main dashboard page
+    // Dashboard home page
+
     private JPanel createHomePage() {
 
         JPanel home = new JPanel(
-            new BorderLayout(20, 20)
-        );
+                new BorderLayout(20, 20));
 
         home.setBackground(Theme.BACKGROUND);
 
         home.setBorder(
-            BorderFactory.createEmptyBorder(30, 30, 30, 30)
-        );
+                BorderFactory.createEmptyBorder(
+                        30, 30, 30, 30));
 
         JPanel header = new JPanel(
-            new GridLayout(3, 1, 0, 5)
-        );
+                new GridLayout(3, 1, 0, 5));
 
         header.setOpaque(false);
 
         welcomeLabel = new JLabel(
-            "Welcome, " + student.getName() + "!"
-        );
+                "Welcome, " + student.getName() + "!");
 
         welcomeLabel.setFont(Theme.TITLE_FONT);
         welcomeLabel.setForeground(Theme.TEXT);
 
         JLabel subtitle = new JLabel(
-            "Plan smarter. Learn better. Achieve more."
-        );
+                "Plan smarter. Learn better. Achieve more.");
 
         subtitle.setFont(Theme.BODY_FONT);
         subtitle.setForeground(Theme.SECONDARY_TEXT);
 
         JLabel studentIdLabel = new JLabel(
-            "Student ID: " + student.getStudentId()
-        );
+                "Student ID: " + student.getStudentId());
 
         studentIdLabel.setFont(Theme.BODY_FONT);
         studentIdLabel.setForeground(Theme.SECONDARY_TEXT);
@@ -335,9 +402,9 @@ public class Dashboard extends JFrame {
         header.add(studentIdLabel);
 
         // Dashboard statistics
+
         JPanel cards = new JPanel(
-            new GridLayout(2, 2, 20, 20)
-        );
+                new GridLayout(2, 2, 20, 20));
 
         cards.setOpaque(false);
 
@@ -346,10 +413,17 @@ public class Dashboard extends JFrame {
         completedLabel = new JLabel("0 Completed");
         quizAverageLabel = new JLabel("N/A");
 
-        cards.add(createCard("Study Tasks", pendingLabel));
-        cards.add(createCard("Subjects", subjectsLabel));
-        cards.add(createCard("Quiz Average", quizAverageLabel));
-        cards.add(createCard("Completed Tasks", completedLabel));
+        cards.add(createCard(
+                "Study Tasks", pendingLabel));
+
+        cards.add(createCard(
+                "Subjects", subjectsLabel));
+
+        cards.add(createCard(
+                "Quiz Average", quizAverageLabel));
+
+        cards.add(createCard(
+                "Completed Tasks", completedLabel));
 
         home.add(header, BorderLayout.NORTH);
         home.add(cards, BorderLayout.CENTER);
@@ -357,17 +431,20 @@ public class Dashboard extends JFrame {
         return home;
     }
 
-    // Create dashboard information cards
+    // Dashboard information cards
+
     private JPanel createCard(String title, JLabel valueLabel) {
 
         JPanel card = new JPanel(new GridLayout(2, 1));
+
         card.setBackground(Theme.WHITE);
 
         card.setBorder(
-            BorderFactory.createEmptyBorder(25, 25, 25, 25)
-        );
+                BorderFactory.createEmptyBorder(
+                        25, 25, 25, 25));
 
         JLabel titleLabel = new JLabel(title);
+
         titleLabel.setFont(Theme.HEADING_FONT);
         titleLabel.setForeground(Theme.SECONDARY_TEXT);
 
