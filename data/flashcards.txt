@@ -1,0 +1,3 @@
+Java Programming|What is polymorphism?|One method call behaving differently depending on the object's actual class.
+Java Programming|What is inheritance?|A subclass reusing and extending the fields and methods of a parent class.
+Java Programming|What is a custom exception?|A class you write that extends Exception to describe a specific error.

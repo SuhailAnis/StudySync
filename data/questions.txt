@@ -1,0 +1,5 @@
+MCQ|1|Java Programming|Which keyword is used to inherit a class?|implements|extends|inherits|super|1|A class uses extends to inherit from another class.
+MCQ|2|Java Programming|What is the index of the first element in a Java array?|0|1|-1|It depends on the size|0|Java array indexes start at 0.
+MCQ|3|Java Programming|Which type stores true or false?|int|char|boolean|String|2|boolean holds only true or false.
+TF|4|Java Programming|An abstract class can be instantiated directly.|false|An abstract class must be extended by a concrete subclass.
+TF|5|Java Programming|The length of a Java array cannot change after it is created.|true|An array has a fixed size; a bigger one must be created to hold more.
