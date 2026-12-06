@@ -3,7 +3,7 @@ package planner;
 import studysync.Theme;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.table.AbstractTableModel;
 import java.awt.*;
 
 public class PlannerPanel extends JPanel {
@@ -19,7 +19,8 @@ public class PlannerPanel extends JPanel {
     private JLabel extraLabel;
 
     private JTable taskTable;
-    private DefaultTableModel tableModel;
+    private AbstractTableModel tableModel;
+    private StudyItem[] displayedTasks = new StudyItem[0];
     private JLabel statsLabel;
 
     public PlannerPanel(String studentId) {
@@ -174,7 +175,38 @@ public class PlannerPanel extends JPanel {
         ));
 
         String[] columns = {"ID", "Type", "Subject", "Task Title", "Deadline", "Priority", "Details", "Status"};
-        tableModel = new DefaultTableModel(columns, 0) {
+        tableModel = new AbstractTableModel() {
+            @Override
+            public int getRowCount() {
+                return displayedTasks.length;
+            }
+
+            @Override
+            public int getColumnCount() {
+                return columns.length;
+            }
+
+            @Override
+            public String getColumnName(int column) {
+                return columns[column];
+            }
+
+            @Override
+            public Object getValueAt(int row, int column) {
+                StudyItem item = displayedTasks[row];
+                switch (column) {
+                    case 0: return item.getTaskId();
+                    case 1: return item.getCategoryType();
+                    case 2: return item.getSubject();
+                    case 3: return item.getTitle();
+                    case 4: return item.getDeadline();
+                    case 5: return item.getPriority();
+                    case 6: return item.getSpecificInfo();
+                    case 7: return item.isCompleted() ? "Completed" : "Pending";
+                    default: return null;
+                }
+            }
+
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -268,20 +300,8 @@ public class PlannerPanel extends JPanel {
     }
 
     private void refreshTableAndStats() {
-        tableModel.setRowCount(0);
-        StudyItem[] list = manager.getAllTasks();
-        for (StudyItem item : list) {
-            tableModel.addRow(new Object[]{
-                    item.getTaskId(),
-                    item.getCategoryType(),
-                    item.getSubject(),
-                    item.getTitle(),
-                    item.getDeadline(),
-                    item.getPriority(),
-                    item.getSpecificInfo(),
-                    item.isCompleted() ? "Completed" : "Pending"
-            });
-        }
+        displayedTasks = manager.getAllTasks();
+        tableModel.fireTableDataChanged();
         statsLabel.setText("Total: " + manager.getTaskCount() +
                 " | Pending: " + manager.getPendingCount() +
                 " | Completed: " + manager.getCompletedCount());

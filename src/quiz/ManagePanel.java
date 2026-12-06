@@ -4,7 +4,7 @@ package quiz;
 import studysync.Theme;
 import java.awt.*;
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.table.AbstractTableModel;
 
 public class ManagePanel extends JPanel {
 
@@ -27,37 +27,50 @@ public class ManagePanel extends JPanel {
     private final JLabel questionCountLabel = new JLabel();
     private final JLabel cardCountLabel = new JLabel();
 
-    // Question table
-    private final DefaultTableModel questionModel =
-        new DefaultTableModel(
-            new String[]{"No.", "Subject", "Type", "Question"}, 0
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-    // Flashcard table
-    private final DefaultTableModel cardModel =
-        new DefaultTableModel(
-            new String[]{"No.", "Subject", "Front", "Back"}, 0
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-    private final JTable questionTable =
-            new JTable(questionModel);
-
-    private final JTable cardTable =
-            new JTable(cardModel);
+    private final AbstractTableModel questionModel;
+    private final AbstractTableModel cardModel;
+    private final JTable questionTable;
+    private final JTable cardTable;
 
     public ManagePanel(QuizManager manager, Runnable onBack) {
 
         this.manager = manager;
+
+        questionModel = new AbstractTableModel() {
+            private final String[] columns = {"No.", "Subject", "Type", "Question"};
+            public int getRowCount() { return manager.getQuestionCount(); }
+            public int getColumnCount() { return columns.length; }
+            public String getColumnName(int column) { return columns[column]; }
+            public Object getValueAt(int row, int column) {
+                Question q = manager.getQuestion(row);
+                switch (column) {
+                    case 0: return row + 1;
+                    case 1: return q.getSubject();
+                    case 2: return q instanceof MCQQuestion ? "Multiple Choice" : "True / False";
+                    case 3: return q.getText();
+                    default: return null;
+                }
+            }
+        };
+        cardModel = new AbstractTableModel() {
+            private final String[] columns = {"No.", "Subject", "Front", "Back"};
+            public int getRowCount() { return manager.getCardCount(); }
+            public int getColumnCount() { return columns.length; }
+            public String getColumnName(int column) { return columns[column]; }
+            public Object getValueAt(int row, int column) {
+                Flashcard card = manager.getCard(row);
+                switch (column) {
+                    case 0: return row + 1;
+                    case 1: return card.getSubject();
+                    case 2: return card.getFront();
+                    case 3: return card.getBack();
+                    default: return null;
+                }
+            }
+        };
+        questionTable = new JTable(questionModel);
+        cardTable = new JTable(cardModel);
+
 
         setLayout(new BorderLayout(20, 20));
         setBackground(Theme.BACKGROUND);
@@ -290,35 +303,8 @@ public class ManagePanel extends JPanel {
     // Refresh table content
     private void refresh() {
 
-        questionModel.setRowCount(0);
-
-        for (int i = 0; i < manager.getQuestionCount(); i++) {
-
-            Question q = manager.getQuestion(i);
-
-            questionModel.addRow(new Object[]{
-                i + 1,
-                q.getSubject(),
-                q instanceof MCQQuestion
-                    ? "Multiple Choice"
-                    : "True / False",
-                q.getText()
-            });
-        }
-
-        cardModel.setRowCount(0);
-
-        for (int i = 0; i < manager.getCardCount(); i++) {
-
-            Flashcard card = manager.getCard(i);
-
-            cardModel.addRow(new Object[]{
-                i + 1,
-                card.getSubject(),
-                card.getFront(),
-                card.getBack()
-            });
-        }
+        questionModel.fireTableDataChanged();
+        cardModel.fireTableDataChanged();
 
         questionCountLabel.setText(
             manager.getQuestionCount() + " questions available"
