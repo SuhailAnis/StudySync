@@ -1,4 +1,3 @@
-
 package studysync;
 
 import account.Student;
@@ -7,6 +6,13 @@ import account.ProfilePanel;
 import account.LoginPage;
 import planner.PlannerPanel;
 import planner.StudyPlannerManager;
+
+import quiz.QuizManager;
+import quiz.QuizModulePanel;
+import quiz.QuizResult;
+import quiz.DataFileException;
+import quiz.QuestionBankFullException;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -14,14 +20,19 @@ public class Dashboard extends JFrame {
 
     private CardLayout cardLayout;
     private JPanel contentPanel;
+
     private final Student student;
     private final AccountManager accountManager;
+
     private PlannerPanel plannerPanel;
+    private QuizManager quizManager;
+    private QuizModulePanel quizModulePanel;
 
     private JLabel welcomeLabel;
     private JLabel pendingLabel;
     private JLabel subjectsLabel;
     private JLabel completedLabel;
+    private JLabel quizAverageLabel;
 
     public Dashboard(Student student,
                      AccountManager accountManager) {
@@ -60,13 +71,54 @@ public class Dashboard extends JFrame {
         // Connect planner to the logged-in student
         plannerPanel = new PlannerPanel(student.getStudentId());
 
+        // Connect quiz module to the logged-in student
+        try {
+
+            quizManager = new QuizManager("data");
+
+            quizModulePanel = new QuizModulePanel(
+                quizManager,
+                student.getStudentId()
+            );
+
+        } catch (DataFileException | QuestionBankFullException e) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Could not load quiz module: " + e.getMessage(),
+                "Quiz Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+
+            quizManager = null;
+        }
+
         // Add application pages
         contentPanel.add(createHomePage(), "Dashboard");
         contentPanel.add(plannerPanel, "Planner");
-        contentPanel.add(createPage("Quizzes"), "Quizzes");
-        contentPanel.add(createPage("Flashcards"), "Flashcards");
-        contentPanel.add(createPage("Performance Analytics"), "Progress");
-        contentPanel.add(createPage("AI Study Assistant"), "AI");
+
+        // Quiz and flashcard module
+        if (quizModulePanel != null) {
+            
+            contentPanel.add(quizModulePanel, "Interactive Learning");
+        } else {
+
+            contentPanel.add(
+                createPage("Quiz Module Unavailable"),
+                "Interactive Learning"
+            );
+        }
+
+        // Member 4 modules
+        contentPanel.add(
+            createPage("Performance Analytics"),
+            "Progress"
+        );
+
+        contentPanel.add(
+            createPage("AI Study Assistant"),
+            "AI"
+        );
 
         contentPanel.add(
             new ProfilePanel(student, accountManager),
@@ -76,8 +128,7 @@ public class Dashboard extends JFrame {
         // Navigation buttons
         sidebar.add(createNavButton("Dashboard", "Dashboard"));
         sidebar.add(createNavButton("Study Planner", "Planner"));
-        sidebar.add(createNavButton("Quizzes", "Quizzes"));
-        sidebar.add(createNavButton("Flashcards", "Flashcards"));
+        sidebar.add(createNavButton("Interactive Learning", "Interactive Learning"));
         sidebar.add(createNavButton("Progress", "Progress"));
         sidebar.add(createNavButton("AI Assistant", "AI"));
         sidebar.add(createNavButton("My Profile", "Profile"));
@@ -98,22 +149,23 @@ public class Dashboard extends JFrame {
     // Create navigation buttons
     private JButton createNavButton(String text, String page) {
 
-        JButton button = Theme.createButton(text);
-        button.setBackground(Theme.SELECTED);
+    JButton button = Theme.createButton(text);
+    button.setBackground(Theme.SELECTED);
 
-        button.addActionListener(e -> {
+    button.addActionListener(e -> {
 
-            if ("Dashboard".equals(page)) {
-                refreshDashboard();
-            }
+        if ("Dashboard".equals(page)) {
+            refreshDashboard();
+        }
 
-            cardLayout.show(contentPanel, page);
-        });
+        cardLayout.show(contentPanel, page);
+    });
 
-        return button;
-    }
+    return button;
+}
+    
 
-    // Refresh student information and planner statistics
+    // Refresh dashboard statistics
     public void refreshDashboard() {
 
         welcomeLabel.setText(
@@ -133,13 +185,50 @@ public class Dashboard extends JFrame {
         completedLabel.setText(
             pm.getCompletedCount() + " Completed"
         );
+
+        // Update quiz average
+        updateQuizAverage();
+    }
+
+    // Calculate the logged-in student's quiz average
+    private void updateQuizAverage() {
+
+        if (quizManager == null) {
+
+            quizAverageLabel.setText("Unavailable");
+            return;
+        }
+
+        QuizResult[] results =
+            quizManager.getResults(student.getStudentId());
+
+        if (results.length == 0) {
+
+            quizAverageLabel.setText("N/A");
+            return;
+        }
+
+        double totalPercentage = 0;
+
+        for (QuizResult result : results) {
+
+            totalPercentage += result.getPercentage();
+        }
+
+        double average = totalPercentage / results.length;
+
+        quizAverageLabel.setText(
+            String.format("%.1f%%", average)
+        );
     }
 
     public Student getCurrentStudent() {
+
         return student;
     }
 
     public String getCurrentStudentId() {
+
         return student.getStudentId();
     }
 
@@ -255,10 +344,11 @@ public class Dashboard extends JFrame {
         pendingLabel = new JLabel("0 Pending");
         subjectsLabel = new JLabel("0 Subjects");
         completedLabel = new JLabel("0 Completed");
+        quizAverageLabel = new JLabel("N/A");
 
         cards.add(createCard("Study Tasks", pendingLabel));
         cards.add(createCard("Subjects", subjectsLabel));
-        cards.add(createCard("Quiz Average", new JLabel("N/A")));
+        cards.add(createCard("Quiz Average", quizAverageLabel));
         cards.add(createCard("Completed Tasks", completedLabel));
 
         home.add(header, BorderLayout.NORTH);

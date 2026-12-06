@@ -1,3 +1,17 @@
 Java Programming|What is polymorphism?|One method call behaving differently depending on the object's actual class.
 Java Programming|What is inheritance?|A subclass reusing and extending the fields and methods of a parent class.
 Java Programming|What is a custom exception?|A class you write that extends Exception to describe a specific error.
+COMPUTING MATHEMATICS|What is a binary number system?|A base-2 number system that uses only 0 and 1.
+COMPUTING MATHEMATICS|What is the decimal equivalent of binary 1010?|10
+COMPUTING MATHEMATICS|What is a set?|A well-defined collection of distinct elements.
+COMPUTING MATHEMATICS|What is the union of two sets?|All elements belonging to either or both sets.
+COMPUTING MATHEMATICS|When is the logical OR operation false?|When both inputs are false.
+COMPUTING MATHEMATICS|When is the logical AND operation true?|When both inputs are true.
+COMPUTING MATHEMATICS|What is De Morgan's Law?|¬(P ∧ Q) = ¬P ∨ ¬Q, and ¬(P ∨ Q) = ¬P ∧ ¬Q.
+COMPUTER SYSTEMS AND ORGANIZATION|What are the three basic stages of the instruction cycle?|Fetch, Decode and Execute.
+COMPUTER SYSTEMS AND ORGANIZATION|What is the function of the Control Unit?|Controls and coordinates CPU operations.
+COMPUTER SYSTEMS AND ORGANIZATION|What is the function of the control bus?|Carries control and timing signals between computer components.
+INTRODUCTION TO DATA SCIENCE|What is data science?|The study of extracting meaningful insights from data.
+INTRODUCTION TO DATA SCIENCE|What is structured data?|Data organised according to a predefined format.
+INTRODUCTION TO DATA SCIENCE|What is unsupervised learning?|Machine learning that discovers patterns in unlabelled data.
+INTRODUCTION TO DATA SCIENCE|What is classification?|Predicting which category a data item belongs to.
