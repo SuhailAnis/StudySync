@@ -1,4 +1,3 @@
-
 package quiz;
 
 import studysync.Theme;
@@ -19,10 +18,10 @@ public class ManagePanel extends JPanel {
     private final QuizManager manager;
 
     private final Color borderColor =
-            new Color(203, 213, 225);
+            Theme.BORDER;
 
     private final Color selectionColor =
-            new Color(229, 244, 241);
+            Theme.LIGHT_SAGE;
 
     private final JLabel questionCountLabel = new JLabel();
     private final JLabel cardCountLabel = new JLabel();
@@ -68,8 +67,8 @@ public class ManagePanel extends JPanel {
                 }
             }
         };
-        questionTable = new JTable(questionModel);
-        cardTable = new JTable(cardModel);
+        questionTable = createTable(questionModel);
+        cardTable = createTable(cardModel);
 
 
         setLayout(new BorderLayout(20, 20));
@@ -116,16 +115,31 @@ public class ManagePanel extends JPanel {
             .getColumn(0).setMaxWidth(55);
 
         questionTable.getColumnModel()
-            .getColumn(3).setPreferredWidth(350);
+            .getColumn(3).setPreferredWidth(430);
 
         cardTable.getColumnModel()
-            .getColumn(2).setPreferredWidth(250);
+            .getColumn(2).setPreferredWidth(320);
 
         cardTable.getColumnModel()
-            .getColumn(3).setPreferredWidth(250);
+            .getColumn(3).setPreferredWidth(320);
 
         // Main tabs
         JTabbedPane tabs = new JTabbedPane();
+        tabs.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
+            protected void installDefaults() {
+                super.installDefaults();
+                lightHighlight = Theme.BORDER; highlight = Theme.BORDER;
+                shadow = Theme.BORDER; darkShadow = Theme.BORDER;
+                focus = Theme.ACCENT;
+                tabInsets = new Insets(10, 20, 10, 20);
+            }
+            protected void paintTabBackground(Graphics g, int placement, int index, int x, int y, int w, int h, boolean selected) {
+                g.setColor(selected ? Theme.LIGHT_SAGE : Theme.WHITE);
+                g.fillRoundRect(x, y, w, h, 10, 10);
+            }
+            protected void paintTabBorder(Graphics g, int p, int i, int x, int y, int w, int h, boolean selected) {}
+            protected void paintContentBorder(Graphics g, int p, int i) {}
+        });
 
         tabs.setFont(Theme.BUTTON_FONT);
         tabs.setBackground(Theme.WHITE);
@@ -154,7 +168,7 @@ public class ManagePanel extends JPanel {
         add(tabs, BorderLayout.CENTER);
 
         // Back button
-        JButton backButton = Theme.createButton(
+        JButton backButton = roundedButton(
             "Back to Learning Menu"
         );
 
@@ -176,9 +190,16 @@ public class ManagePanel extends JPanel {
             Runnable editAction,
             Runnable deleteAction) {
 
-        JPanel panel = new JPanel(
-            new BorderLayout(15, 15)
-        );
+        JPanel panel = new JPanel(new BorderLayout(15, 15)) {
+            protected void paintComponent(Graphics g) {
+                Graphics2D a = (Graphics2D) g.create();
+                a.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                a.setColor(Theme.WHITE); a.fillRoundRect(0, 0, getWidth()-1, getHeight()-1, 16, 16);
+                a.setColor(Theme.BORDER); a.drawRoundRect(0, 0, getWidth()-1, getHeight()-1, 16, 16);
+                a.dispose(); super.paintComponent(g);
+            }
+        };
+        panel.setOpaque(false);
 
         panel.setBackground(Theme.WHITE);
 
@@ -209,7 +230,7 @@ public class ManagePanel extends JPanel {
         information.add(title);
         information.add(countLabel);
 
-        JButton addButton = Theme.createButton(
+        JButton addButton = roundedButton(
             "+ " + addText
         );
 
@@ -241,7 +262,7 @@ public class ManagePanel extends JPanel {
         buttons.setOpaque(false);
 
         JButton editButton =
-            Theme.createButton("Edit Selected");
+            roundedButton("Edit Selected");
 
         editButton.setBackground(Theme.SELECTED);
 
@@ -250,10 +271,10 @@ public class ManagePanel extends JPanel {
         );
 
         JButton deleteButton =
-            Theme.createButton("Delete Selected");
+            roundedButton("Delete Selected");
 
         deleteButton.setBackground(
-            new Color(185, 28, 28)
+            Color.decode("#A94442")
         );
 
         deleteButton.addActionListener(
@@ -290,14 +311,27 @@ public class ManagePanel extends JPanel {
         table.setFillsViewportHeight(true);
 
         table.getTableHeader().setFont(Theme.BUTTON_FONT);
-        table.getTableHeader().setBackground(Theme.PRIMARY);
-        table.getTableHeader().setForeground(Theme.WHITE);
+        table.getTableHeader().setBackground(Theme.LIGHT_SAGE);
+        table.getTableHeader().setForeground(Theme.TEXT);
 
         table.getTableHeader().setPreferredSize(
             new Dimension(0, 42)
         );
 
         table.getTableHeader().setReorderingAllowed(false);
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        table.getTableHeader().setDefaultRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            public Component getTableCellRendererComponent(JTable t, Object v, boolean selected, boolean focus, int r, int c) {
+                super.getTableCellRendererComponent(t,v,selected,focus,r,c);
+                setBackground(Theme.LIGHT_SAGE); setForeground(Theme.TEXT);
+                setFont(Theme.BUTTON_FONT); setHorizontalAlignment(SwingConstants.CENTER);
+                setBorder(BorderFactory.createMatteBorder(0,0,1,1,Theme.BORDER));
+                return this;
+            }
+        });
+        table.getColumnModel().getColumn(0).setPreferredWidth(55);
+        table.getColumnModel().getColumn(1).setPreferredWidth(210);
+        table.getColumnModel().getColumn(2).setPreferredWidth(150);
     }
 
     // Refresh table content
@@ -369,6 +403,7 @@ public class ManagePanel extends JPanel {
         combo.setFont(Theme.BODY_FONT);
         combo.setForeground(Theme.TEXT);
         combo.setBackground(Theme.WHITE);
+        combo.setBorder(BorderFactory.createLineBorder(Theme.BORDER, 1, true));
 
         combo.setPreferredSize(
             new Dimension(250, 36)
@@ -382,7 +417,7 @@ public class ManagePanel extends JPanel {
             new GridBagLayout()
         );
 
-        form.setBackground(Theme.WHITE);
+        form.setBackground(Theme.BACKGROUND);
 
         form.setBorder(
             BorderFactory.createEmptyBorder(15, 15, 15, 15)
@@ -766,5 +801,39 @@ public class ManagePanel extends JPanel {
             "Success",
             JOptionPane.INFORMATION_MESSAGE
         );
+    }
+
+    private JTable createTable(AbstractTableModel model) {
+        return new JTable(model) {
+            @Override public String getToolTipText(java.awt.event.MouseEvent e) {
+                int row = rowAtPoint(e.getPoint()), col = columnAtPoint(e.getPoint());
+                if (row < 0 || col < 0) return null;
+                Object value = getValueAt(row, col);
+                if (value == null) return null;
+                String text = value.toString().replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+                return "<html><div style='width:320px'>" + text + "</div></html>";
+            }
+        };
+    }
+
+    private JButton roundedButton(String text) {
+        JButton b = new JButton(text) {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D a = (Graphics2D) g.create();
+                a.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                a.setColor(getModel().isPressed() ? getBackground().darker() : getBackground());
+                a.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                if (hasFocus()) {
+                    a.setColor(getForeground());
+                    a.drawRoundRect(3, 3, getWidth()-7, getHeight()-7, 9, 9);
+                }
+                a.dispose(); super.paintComponent(g);
+            }
+        };
+        b.setContentAreaFilled(false); b.setOpaque(false); b.setBorderPainted(false);
+        b.setFocusPainted(false); b.setBackground(Theme.ACCENT); b.setForeground(Theme.WHITE);
+        b.setFont(Theme.BUTTON_FONT); b.setPreferredSize(new Dimension(160, 42));
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return b;
     }
 }

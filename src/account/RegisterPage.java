@@ -1,303 +1,211 @@
-
 package account;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.IOException;
 import studysync.Theme;
+import java.io.IOException;
 
 public class RegisterPage extends JFrame {
-
-    private JTextField nameField;
-    private JTextField emailField;
-    private JPasswordField passwordField;
-    private JPasswordField confirmPasswordField;
-
-    private AccountManager accountManager;
+    private JTextField nameField, emailField;
+    private JPasswordField passwordField, confirmPasswordField;
+    private final AccountManager accountManager;
 
     public RegisterPage(AccountManager accountManager) {
-
         this.accountManager = accountManager;
-
         setTitle("StudySync - Registration");
-        setSize(950, 720);
+        setSize(950, 760);
+        setMinimumSize(new Dimension(820, 740));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new GridLayout(1, 2));
 
-        // Left branding panel
-        JPanel brandingPanel = new JPanel();
-
-        brandingPanel.setBackground(Theme.PRIMARY);
-        brandingPanel.setLayout(
-            new BoxLayout(brandingPanel, BoxLayout.Y_AXIS)
-        );
-
-        brandingPanel.setBorder(
-            BorderFactory.createEmptyBorder(40, 40, 40, 40)
-        );
-
-        JLabel logo = new JLabel("StudySync");
-        logo.setFont(new Font("Segoe UI", Font.BOLD, 42));
-        logo.setForeground(Theme.WHITE);
-
-        JLabel slogan = new JLabel(
-            "Start your learning journey."
-        );
-
-        slogan.setFont(Theme.BODY_FONT);
-        slogan.setForeground(Theme.WHITE);
-
-        brandingPanel.add(Box.createVerticalGlue());
-        brandingPanel.add(logo);
-        brandingPanel.add(Box.createVerticalStrut(20));
-        brandingPanel.add(slogan);
-        brandingPanel.add(Box.createVerticalStrut(30));
-
-        String[] messages = {
-            "Organise your studies.",
-            "Track your progress.",
-            "Achieve your goals."
+        JPanel branding = column(Theme.PRIMARY, 40);
+        branding.add(Box.createVerticalGlue());
+        JComponent cap = new JComponent() {
+            protected void paintComponent(Graphics g) {
+                Graphics2D p = (Graphics2D) g.create();
+                p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                p.setColor(Theme.LIGHT_SAGE);
+                p.setStroke(new BasicStroke(3, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                p.drawPolygon(new int[]{3,34,65,34}, new int[]{21,6,21,36}, 4);
+                p.drawPolyline(new int[]{15,15,34,53,53}, new int[]{27,42,50,42,27}, 5);
+                p.drawLine(65,21,65,43);
+                p.dispose();
+            }
         };
-
-        for (String message : messages) {
-
-            JLabel label = new JLabel(message);
-            label.setFont(Theme.HEADING_FONT);
-            label.setForeground(Theme.WHITE);
-
-            brandingPanel.add(label);
-            brandingPanel.add(Box.createVerticalStrut(10));
+        cap.setPreferredSize(new Dimension(72,60));
+        cap.setMaximumSize(new Dimension(72,60));
+        branding.add(cap);
+        branding.add(Box.createVerticalStrut(15));
+        branding.add(label("StudySync", new Font("Segoe UI", Font.BOLD,42), Theme.WHITE));
+        branding.add(Box.createVerticalStrut(12));
+        branding.add(label("Start your learning journey.", Theme.BODY_FONT, Theme.LIGHT_SAGE));
+        branding.add(Box.createVerticalStrut(25));
+        JSeparator line = new JSeparator();
+        line.setForeground(Theme.SAGE);
+        line.setMaximumSize(new Dimension(280,2));
+        branding.add(line);
+        branding.add(Box.createVerticalStrut(25));
+        for (String message : new String[]{"Organise your studies.", "Track your progress.", "Achieve your goals."}) {
+            branding.add(label(message, Theme.HEADING_FONT, Theme.WHITE));
+            branding.add(Box.createVerticalStrut(10));
         }
+        branding.add(Box.createVerticalGlue());
 
-        brandingPanel.add(Box.createVerticalGlue());
-
-        // Right registration panel
-        JPanel registerPanel = new JPanel();
-
-        registerPanel.setBackground(Theme.WHITE);
-        registerPanel.setLayout(
-            new BoxLayout(registerPanel, BoxLayout.Y_AXIS)
-        );
-
-        registerPanel.setBorder(
-            BorderFactory.createEmptyBorder(30, 45, 30, 45)
-        );
-
-        JLabel title = new JLabel("Create Account");
-        title.setFont(Theme.TITLE_FONT);
-        title.setForeground(Theme.TEXT);
-
-        JLabel subtitle = new JLabel(
-            "Join StudySync today."
-        );
-
-        subtitle.setFont(Theme.BODY_FONT);
-        subtitle.setForeground(Theme.SECONDARY_TEXT);
-
-        registerPanel.add(title);
-        registerPanel.add(Box.createVerticalStrut(10));
-        registerPanel.add(subtitle);
-        registerPanel.add(Box.createVerticalStrut(20));
-
-        // Full name
+        JPanel form = column(Theme.BACKGROUND, 30);
+        form.add(Box.createVerticalGlue());
+        form.add(label("Create Account", Theme.TITLE_FONT, Theme.TEXT));
+        form.add(Box.createVerticalStrut(8));
+        form.add(label("Join StudySync today.", Theme.BODY_FONT, Theme.SECONDARY_TEXT));
+        form.add(Box.createVerticalStrut(18));
         nameField = new JTextField();
-
-        addField(registerPanel, "Full name", nameField);
-
-        // Email
         emailField = new JTextField();
-
-        addField(registerPanel, "Email address", emailField);
-
-        // Password
         passwordField = new JPasswordField();
-
-        addField(registerPanel, "Password", passwordField);
-
-        // Confirm password
         confirmPasswordField = new JPasswordField();
-
-        addField(
-            registerPanel,
-            "Confirm password",
-            confirmPasswordField
-        );
-
-        // Show passwords
-        JCheckBox showPassword =
-            new JCheckBox("Show passwords");
-
-        showPassword.setBackground(Theme.WHITE);
+        addField(form, "Full name", nameField);
+        addField(form, "Email address", emailField);
+        addField(form, "Password", passwordField);
+        addField(form, "Confirm password", confirmPasswordField);
+        JCheckBox showPassword = new JCheckBox("Show passwords");
+        showPassword.setOpaque(false);
+        showPassword.setForeground(Theme.TEXT);
         showPassword.setFont(Theme.BODY_FONT);
-
         char defaultEcho = passwordField.getEchoChar();
-
         showPassword.addActionListener(e -> {
-
-            char echo = showPassword.isSelected()
-                        ? (char) 0 : defaultEcho;
-
+            char echo = showPassword.isSelected() ? (char)0 : defaultEcho;
             passwordField.setEchoChar(echo);
             confirmPasswordField.setEchoChar(echo);
         });
-
-        registerPanel.add(showPassword);
-        registerPanel.add(Box.createVerticalStrut(15));
-
-        // Create account button
-        JButton registerButton =
-            Theme.createButton("Create Account");
-
-        registerButton.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 42)
-        );
-
+        form.add(showPassword);
+        form.add(Box.createVerticalStrut(12));
+        JButton registerButton = roundedButton("Create Account", false);
         registerButton.addActionListener(e -> register());
-
-        registerPanel.add(registerButton);
-        registerPanel.add(Box.createVerticalStrut(15));
-
-        // Back to login
-        JLabel loginLabel = new JLabel(
-            "Already have an account?"
-        );
-
-        loginLabel.setFont(Theme.BODY_FONT);
-
-        registerPanel.add(loginLabel);
-        registerPanel.add(Box.createVerticalStrut(8));
-
-        JButton backButton =
-            Theme.createButton("Back to Login");
-
-        backButton.setBackground(Theme.PRIMARY);
-
-        backButton.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 42)
-        );
-
+        form.add(registerButton);
+        form.add(Box.createVerticalStrut(14));
+        form.add(label("Already have an account?", Theme.BODY_FONT, Theme.SECONDARY_TEXT));
+        form.add(Box.createVerticalStrut(8));
+        JButton backButton = roundedButton("Back to Login", true);
         backButton.addActionListener(e -> openLogin());
-
-        registerPanel.add(backButton);
-
-        // Align components
-        for (Component component :
-                registerPanel.getComponents()) {
-
-            if (component instanceof JComponent) {
-
-                ((JComponent) component)
-                    .setAlignmentX(Component.LEFT_ALIGNMENT);
-            }
-        }
-
-        add(brandingPanel);
-        add(registerPanel);
-
+        form.add(backButton);
+        form.add(Box.createVerticalGlue());
+        for (Component c : branding.getComponents()) if (c instanceof JComponent) ((JComponent)c).setAlignmentX(Component.LEFT_ALIGNMENT);
+        for (Component c : form.getComponents()) if (c instanceof JComponent) ((JComponent)c).setAlignmentX(Component.LEFT_ALIGNMENT);
+        add(branding);
+        add(form);
         getRootPane().setDefaultButton(registerButton);
     }
 
-    // Reusable input field design
-    private void addField(JPanel panel, String text,
-                          JTextField field) {
-
-        JLabel label = new JLabel(text);
-        label.setFont(Theme.BODY_FONT);
-        label.setForeground(Theme.TEXT);
-
-        field.setFont(Theme.BODY_FONT);
-
-        field.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 38)
-        );
-
-        panel.add(label);
-        panel.add(Box.createVerticalStrut(6));
-        panel.add(field);
-        panel.add(Box.createVerticalStrut(12));
+    private JPanel column(Color background, int padding) {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(background);
+        panel.setBorder(BorderFactory.createEmptyBorder(padding,padding,padding,padding));
+        return panel;
     }
 
-    // Handle registration
-    private void register() {
+    private JLabel label(String text, Font font, Color color) {
+        JLabel label = new JLabel(text);
+        label.setFont(font);
+        label.setForeground(color);
+        return label;
+    }
 
+    private JPanel field(JTextField input) {
+        JPanel wrapper = new JPanel(new BorderLayout()) {
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D p = (Graphics2D)g.create();
+                p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                p.setColor(Theme.WHITE);
+                p.fillRoundRect(0,0,getWidth()-1,getHeight()-1,14,14);
+                p.setColor(input.hasFocus() ? Theme.ACCENT : Theme.BORDER);
+                p.drawRoundRect(0,0,getWidth()-1,getHeight()-1,14,14);
+                p.dispose();
+            }
+        };
+        wrapper.setOpaque(false);
+        wrapper.setBorder(BorderFactory.createEmptyBorder(6,12,6,12));
+        wrapper.setPreferredSize(new Dimension(280,44));
+        wrapper.setMaximumSize(new Dimension(Integer.MAX_VALUE,44));
+        input.setFont(Theme.BODY_FONT);
+        input.setForeground(Theme.TEXT);
+        input.setOpaque(false);
+        input.setBorder(BorderFactory.createEmptyBorder());
+        input.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent e) { wrapper.repaint(); }
+            public void focusLost(java.awt.event.FocusEvent e) { wrapper.repaint(); }
+        });
+        wrapper.add(input);
+        return wrapper;
+    }
+
+    private JButton roundedButton(String text, boolean outlined) {
+        JButton button = new JButton(text) {
+            protected void paintComponent(Graphics g) {
+                Graphics2D p = (Graphics2D)g.create();
+                p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                p.setColor(outlined ? (getModel().isRollover() ? Theme.LIGHT_SAGE : Theme.BACKGROUND) : (getModel().isRollover() ? Theme.HOVER : Theme.ACCENT));
+                p.fillRoundRect(0,0,getWidth()-1,getHeight()-1,14,14);
+                if (outlined || hasFocus()) {
+                    p.setColor(outlined ? Theme.ACCENT : Theme.LIGHT_SAGE);
+                    p.drawRoundRect(1,1,getWidth()-3,getHeight()-3,14,14);
+                }
+                p.dispose();
+                super.paintComponent(g);
+            }
+        };
+        button.setContentAreaFilled(false);
+        button.setOpaque(false);
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+        button.setRolloverEnabled(true);
+        button.setForeground(outlined ? Theme.ACCENT : Theme.WHITE);
+        button.setFont(Theme.BUTTON_FONT);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setPreferredSize(new Dimension(280,44));
+        button.setMaximumSize(new Dimension(Integer.MAX_VALUE,44));
+        return button;
+    }
+
+    private void addField(JPanel panel, String text, JTextField input) {
+        JLabel caption = label(text, Theme.BODY_FONT, Theme.TEXT);
+        caption.setLabelFor(input);
+        panel.add(caption);
+        panel.add(Box.createVerticalStrut(6));
+        panel.add(field(input));
+        panel.add(Box.createVerticalStrut(10));
+    }
+
+    private void register() {
         String name = nameField.getText().trim();
         String email = emailField.getText().trim();
-
         char[] passwordChars = passwordField.getPassword();
-        char[] confirmChars =
-            confirmPasswordField.getPassword();
-
+        char[] confirmChars = confirmPasswordField.getPassword();
         String password = new String(passwordChars);
         String confirmPassword = new String(confirmChars);
-
         try {
-
-            if (name.isEmpty() || email.isEmpty()
-                    || password.isEmpty()
-                    || confirmPassword.isEmpty()) {
-
-                throw new IllegalArgumentException(
-                    "Please complete all fields."
-                );
+            if (name.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+                throw new IllegalArgumentException("Please complete all fields.");
             }
-
             if (!password.equals(confirmPassword)) {
-
-                throw new IllegalArgumentException(
-                    "Passwords do not match."
-                );
+                throw new IllegalArgumentException("Passwords do not match.");
             }
-
-            Student student = accountManager.register(
-                name, email, password
-            );
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Account created successfully!\n"
-                + "Your Student ID: "
-                + student.getStudentId(),
-                "Registration Successful",
-                JOptionPane.INFORMATION_MESSAGE
-            );
-
+            Student student = accountManager.register(name, email, password);
+            JOptionPane.showMessageDialog(this, "Account created successfully!\nYour Student ID: " + student.getStudentId(), "Registration Successful", JOptionPane.INFORMATION_MESSAGE);
             openLogin();
-
-        } catch (IllegalArgumentException |
-                 IllegalStateException e) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                e.getMessage(),
-                "Registration Failed",
-                JOptionPane.ERROR_MESSAGE
-            );
-
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Registration Failed", JOptionPane.ERROR_MESSAGE);
         } catch (IOException e) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Unable to save student account.",
-                "System Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-
+            JOptionPane.showMessageDialog(this, "Unable to save student account.", "System Error", JOptionPane.ERROR_MESSAGE);
         } finally {
-
             java.util.Arrays.fill(passwordChars, '\0');
             java.util.Arrays.fill(confirmChars, '\0');
         }
     }
 
-    // Return to login page
     private void openLogin() {
-
-        LoginPage loginPage =
-            new LoginPage(accountManager);
-
+        LoginPage loginPage = new LoginPage(accountManager);
         loginPage.setVisible(true);
-
         dispose();
     }
 }

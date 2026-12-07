@@ -1,4 +1,3 @@
-
 package studysync;
 
 import account.Student;
@@ -38,6 +37,11 @@ public class Dashboard extends JFrame {
     private AnalyticsPanel analyticsPanel;
     private AIAssistantPanel aiAssistantPanel;
 
+    private final JButton[] navButtons = new JButton[6];
+    private final String[] navPages = {"Dashboard", "Planner", "Interactive Learning", "Progress", "AI", "Profile"};
+    private int navCount;
+    private JProgressBar taskProgress;
+    private JLabel progressText;
     private JLabel welcomeLabel;
     private JLabel pendingLabel;
     private JLabel subjectsLabel;
@@ -60,7 +64,7 @@ public class Dashboard extends JFrame {
         // Sidebar
 
         JPanel sidebar = new JPanel(
-                new GridLayout(9, 1, 0, 8));
+                new BorderLayout(0, 20));
 
         sidebar.setBackground(Theme.PRIMARY);
         sidebar.setPreferredSize(new Dimension(230, 750));
@@ -75,7 +79,11 @@ public class Dashboard extends JFrame {
         logo.setFont(Theme.TITLE_FONT);
         logo.setForeground(Theme.WHITE);
 
-        sidebar.add(logo);
+        sidebar.add(logo, BorderLayout.NORTH);
+        JPanel navigation = new JPanel();
+        navigation.setOpaque(false);
+        navigation.setLayout(new BoxLayout(navigation, BoxLayout.Y_AXIS));
+        sidebar.add(navigation, BorderLayout.CENTER);
 
         // Member 2: Study Planner
 
@@ -168,22 +176,22 @@ public class Dashboard extends JFrame {
 
         // Navigation buttons
 
-        sidebar.add(createNavButton(
+        navigation.add(createNavButton(
                 "Dashboard", "Dashboard"));
 
-        sidebar.add(createNavButton(
+        navigation.add(createNavButton(
                 "Study Planner", "Planner"));
 
-        sidebar.add(createNavButton(
+        navigation.add(createNavButton(
                 "Interactive Learning", "Interactive Learning"));
 
-        sidebar.add(createNavButton(
+        navigation.add(createNavButton(
                 "Progress", "Progress"));
 
-        sidebar.add(createNavButton(
+        navigation.add(createNavButton(
                 "AI Assistant", "AI"));
 
-        sidebar.add(createNavButton(
+        navigation.add(createNavButton(
                 "My Profile", "Profile"));
 
         // Logout button
@@ -192,7 +200,7 @@ public class Dashboard extends JFrame {
 
         logoutButton.addActionListener(e -> logout());
 
-        sidebar.add(logoutButton);
+        sidebar.add(logoutButton, BorderLayout.SOUTH);
 
         // Add sidebar and content
 
@@ -201,40 +209,58 @@ public class Dashboard extends JFrame {
 
         refreshDashboard();
 
-        cardLayout.show(contentPanel, "Dashboard");
+        navigate("Dashboard");
     }
 
     // Navigation buttons
 
     private JButton createNavButton(String text, String page) {
-
         JButton button = Theme.createButton(text);
-
-        button.setBackground(Theme.SELECTED);
-
-        button.addActionListener(e -> {
-
-            if ("Dashboard".equals(page)) {
-
-                refreshDashboard();
-
-            } else if ("Progress".equals(page)) {
-
-                if (analyticsPanel != null) {
-                    analyticsPanel.refreshAnalytics();
-                }
-
-            } else if ("AI".equals(page)) {
-
-                if (aiAssistantPanel != null) {
-                    aiAssistantPanel.refreshRecommendation();
-                }
-            }
-
-            cardLayout.show(contentPanel, page);
-        });
-
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        button.setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 8));
+        button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
+        button.setPreferredSize(new Dimension(200, 48));
+        button.setIcon(new NavIcon(navCount));
+        button.setIconTextGap(12);
+        button.setBackground(Theme.PRIMARY);
+        navButtons[navCount++] = button;
+        button.addActionListener(e -> navigate(page));
         return button;
+    }
+
+    private void navigate(String page) {
+        if ("Dashboard".equals(page)) refreshDashboard();
+        else if ("Progress".equals(page) && analyticsPanel != null)
+            analyticsPanel.refreshAnalytics();
+        else if ("AI".equals(page) && aiAssistantPanel != null)
+            aiAssistantPanel.refreshRecommendation();
+        for (int i = 0; i < navCount; i++) {
+            navButtons[i].setBackground(navPages[i].equals(page) ? Theme.ACCENT : Theme.PRIMARY);
+        }
+        cardLayout.show(contentPanel, page);
+    }
+
+    private static class NavIcon implements Icon {
+        private final int type;
+        NavIcon(int type) { this.type = type; }
+        public int getIconWidth() { return 18; }
+        public int getIconHeight() { return 18; }
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D p = (Graphics2D) g.create();
+            p.translate(x,y);
+            p.setColor(Color.WHITE);
+            p.setStroke(new BasicStroke(1.5f));
+            p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            switch(type) {
+                case 0: for(int i=0;i<2;i++) for(int j=0;j<2;j++) p.drawRect(1+i*9,1+j*9,6,6); break;
+                case 1: p.drawRoundRect(1,3,15,13,3,3); p.drawLine(1,7,16,7); p.drawLine(5,1,5,5); p.drawLine(12,1,12,5); break;
+                case 2: p.drawRect(1,3,7,12); p.drawRect(8,3,8,12); break;
+                case 3: p.drawRect(2,10,3,6); p.drawRect(7,6,3,10); p.drawRect(12,1,3,15); break;
+                case 4: p.drawLine(9,1,9,17); p.drawLine(1,9,17,9); p.drawLine(4,4,14,14); p.drawLine(14,4,4,14); break;
+                default: p.drawOval(6,1,6,6); p.drawRoundRect(2,10,14,7,5,5);
+            }
+            p.dispose();
+        }
     }
 
     // Refresh dashboard statistics
@@ -247,14 +273,18 @@ public class Dashboard extends JFrame {
         StudyPlannerManager pm = plannerPanel.getManager();
 
         pendingLabel.setText(
-                pm.getPendingCount() + " Pending");
+                String.valueOf(pm.getPendingCount()));
 
         subjectsLabel.setText(
-                pm.getSubjectCount() + " Subjects");
+                String.valueOf(pm.getSubjectCount()));
 
         completedLabel.setText(
-                pm.getCompletedCount() + " Completed");
+                String.valueOf(pm.getCompletedCount()));
 
+        int total = pm.getTaskCount();
+        int percent = total == 0 ? 0 : (int)Math.round(100.0 * pm.getCompletedCount() / total);
+        taskProgress.setValue(percent);
+        progressText.setText(pm.getCompletedCount() + " of " + total + " tasks completed  |  " + percent + "%");
         updateQuizAverage();
     }
 
@@ -404,17 +434,17 @@ public class Dashboard extends JFrame {
         // Dashboard statistics
 
         JPanel cards = new JPanel(
-                new GridLayout(2, 2, 20, 20));
+                new GridLayout(2, 2, 14, 14));
 
         cards.setOpaque(false);
 
-        pendingLabel = new JLabel("0 Pending");
-        subjectsLabel = new JLabel("0 Subjects");
-        completedLabel = new JLabel("0 Completed");
+        pendingLabel = new JLabel("0");
+        subjectsLabel = new JLabel("0");
+        completedLabel = new JLabel("0");
         quizAverageLabel = new JLabel("N/A");
 
         cards.add(createCard(
-                "Study Tasks", pendingLabel));
+                "Pending Tasks", pendingLabel));
 
         cards.add(createCard(
                 "Subjects", subjectsLabel));
@@ -426,7 +456,46 @@ public class Dashboard extends JFrame {
                 "Completed Tasks", completedLabel));
 
         home.add(header, BorderLayout.NORTH);
-        home.add(cards, BorderLayout.CENTER);
+        JPanel body = new JPanel(new BorderLayout(0, 16));
+        body.setOpaque(false);
+        body.add(cards, BorderLayout.CENTER);
+        JPanel lower = new JPanel(new GridLayout(2, 1, 0, 12));
+        lower.setOpaque(false);
+        JPanel progress = new RoundedPanel();
+        progress.setLayout(new GridLayout(3, 1, 0, 5));
+        progress.setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
+        JLabel progressTitle = new JLabel("Study progress");
+        progressTitle.setFont(Theme.HEADING_FONT);
+        progressTitle.setForeground(Theme.TEXT);
+        progressText = new JLabel();
+        progressText.setFont(Theme.BODY_FONT);
+        progressText.setForeground(Theme.SECONDARY_TEXT);
+        taskProgress = new JProgressBar(0, 100);
+        taskProgress.setForeground(Theme.ACCENT);
+        taskProgress.setBackground(Theme.LIGHT_SAGE);
+        taskProgress.setBorderPainted(false);
+        progress.add(progressTitle);
+        progress.add(progressText);
+        progress.add(taskProgress);
+        lower.add(progress);
+        JPanel quick = new JPanel(new BorderLayout(0, 8));
+        quick.setOpaque(false);
+        JLabel quickTitle = new JLabel("Quick actions");
+        quickTitle.setFont(Theme.HEADING_FONT);
+        quickTitle.setForeground(Theme.TEXT);
+        quick.add(quickTitle, BorderLayout.NORTH);
+        JPanel actions = new JPanel(new GridLayout(1, 2, 12, 0));
+        actions.setOpaque(false);
+        JButton addTask = Theme.createButton("Open study planner");
+        addTask.addActionListener(e -> navigate("Planner"));
+        JButton startQuiz = Theme.createButton("Open interactive learning");
+        startQuiz.addActionListener(e -> navigate("Interactive Learning"));
+        actions.add(addTask);
+        actions.add(startQuiz);
+        quick.add(actions, BorderLayout.CENTER);
+        lower.add(quick);
+        body.add(lower, BorderLayout.SOUTH);
+        home.add(body, BorderLayout.CENTER);
 
         return home;
     }
@@ -435,13 +504,14 @@ public class Dashboard extends JFrame {
 
     private JPanel createCard(String title, JLabel valueLabel) {
 
-        JPanel card = new JPanel(new GridLayout(2, 1));
+        JPanel card = new RoundedPanel();
+        card.setLayout(new GridLayout(2, 1, 0, 4));
 
         card.setBackground(Theme.WHITE);
 
         card.setBorder(
                 BorderFactory.createEmptyBorder(
-                        25, 25, 25, 25));
+                        14, 20, 14, 20));
 
         JLabel titleLabel = new JLabel(title);
 
@@ -455,5 +525,18 @@ public class Dashboard extends JFrame {
         card.add(valueLabel);
 
         return card;
+    }
+    private static class RoundedPanel extends JPanel {
+        RoundedPanel() { setOpaque(false); }
+        @Override protected void paintComponent(Graphics g) {
+            Graphics2D p = (Graphics2D) g.create();
+            p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            p.setColor(Theme.WHITE);
+            p.fillRoundRect(0, 0, getWidth()-1, getHeight()-1, 18, 18);
+            p.setColor(Theme.BORDER);
+            p.drawRoundRect(0, 0, getWidth()-1, getHeight()-1, 18, 18);
+            p.dispose();
+            super.paintComponent(g);
+        }
     }
 }

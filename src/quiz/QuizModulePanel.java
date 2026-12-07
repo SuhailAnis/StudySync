@@ -1,4 +1,3 @@
-
 package quiz;
 
 import studysync.Theme;
@@ -69,15 +68,7 @@ public class QuizModulePanel extends JPanel {
         body.setOpaque(false);
 
         // Subject selection
-        JPanel subjectPanel = new JPanel(
-            new BorderLayout(10, 10)
-        );
-
-        subjectPanel.setBackground(Theme.WHITE);
-
-        subjectPanel.setBorder(
-            BorderFactory.createEmptyBorder(20, 20, 20, 20)
-        );
+        JPanel subjectPanel = new RoundedCard(new BorderLayout(10, 10));
 
         JLabel subjectLabel = new JLabel("Select your subject");
         subjectLabel.setFont(Theme.HEADING_FONT);
@@ -86,6 +77,7 @@ public class QuizModulePanel extends JPanel {
         subjectBox.setFont(Theme.BODY_FONT);
         subjectBox.setBackground(Theme.WHITE);
         subjectBox.setForeground(Theme.TEXT);
+        subjectBox.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
 
         subjectBox.setPreferredSize(
             new Dimension(300, 40)
@@ -144,20 +136,7 @@ public class QuizModulePanel extends JPanel {
             String buttonText,
             Runnable action) {
 
-        JPanel card = new JPanel(new BorderLayout(10, 15));
-
-        card.setBackground(Theme.WHITE);
-
-        card.setBorder(
-            BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(
-                    4, 0, 0, 0, Theme.ACCENT
-                ),
-                BorderFactory.createEmptyBorder(
-                    20, 20, 20, 20
-                )
-            )
-        );
+        JPanel card = new RoundedCard(new BorderLayout(8, 10));
 
         JLabel titleLabel = new JLabel(heading);
         titleLabel.setFont(Theme.HEADING_FONT);
@@ -170,7 +149,11 @@ public class QuizModulePanel extends JPanel {
 
         JButton actionButton = button(buttonText, action);
 
-        card.add(titleLabel, BorderLayout.NORTH);
+        JPanel cardHeader = new JPanel(new BorderLayout(12, 0));
+        cardHeader.setOpaque(false);
+        cardHeader.add(new JLabel(new FeatureIcon(heading)), BorderLayout.WEST);
+        cardHeader.add(titleLabel, BorderLayout.CENTER);
+        card.add(cardHeader, BorderLayout.NORTH);
         card.add(descriptionArea, BorderLayout.CENTER);
         card.add(actionButton, BorderLayout.SOUTH);
 
@@ -397,7 +380,7 @@ public class QuizModulePanel extends JPanel {
         table.setFillsViewportHeight(true);
 
         table.setSelectionBackground(
-            new Color(220, 240, 236)
+            Theme.LIGHT_SAGE
         );
 
         table.setSelectionForeground(Theme.TEXT);
@@ -461,7 +444,24 @@ public class QuizModulePanel extends JPanel {
 
     static JButton button(String text, Runnable action) {
 
-        JButton button = Theme.createButton(text);
+        JButton button = new JButton(text) {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(getModel().isPressed() ? Theme.PRIMARY : getModel().isRollover() ? Theme.HOVER : getBackground());
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        button.setBackground(Theme.ACCENT);
+        button.setForeground(Theme.WHITE);
+        button.setFont(Theme.BUTTON_FONT);
+        button.setOpaque(false);
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setPreferredSize(new Dimension(160, 40));
 
         button.addActionListener(e -> action.run());
 
@@ -491,5 +491,54 @@ public class QuizModulePanel extends JPanel {
             "Error",
             JOptionPane.ERROR_MESSAGE
         );
+    }
+    private static class RoundedCard extends JPanel {
+        RoundedCard(LayoutManager layout) {
+            super(layout);
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        }
+        @Override protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D p = (Graphics2D) g.create();
+            p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            p.setColor(Theme.WHITE);
+            p.fillRoundRect(0, 0, getWidth()-1, getHeight()-1, 18, 18);
+            p.setColor(Theme.BORDER);
+            p.drawRoundRect(0, 0, getWidth()-1, getHeight()-1, 18, 18);
+            p.dispose();
+        }
+    }
+
+    private static class FeatureIcon implements Icon {
+        private final String kind;
+        FeatureIcon(String kind) { this.kind = kind; }
+        public int getIconWidth() { return 38; }
+        public int getIconHeight() { return 38; }
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D p = (Graphics2D) g.create();
+            p.translate(x, y);
+            p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            p.setColor(Theme.LIGHT_SAGE);
+            p.fillRoundRect(0, 0, 38, 38, 12, 12);
+            p.setColor(Theme.ACCENT);
+            p.setStroke(new BasicStroke(2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            switch (kind) {
+                case "Start Quiz":
+                    p.drawRoundRect(11, 8, 16, 22, 3, 3);
+                    p.drawLine(15, 15, 23, 15); p.drawLine(15, 20, 23, 20); p.drawLine(15, 25, 20, 25); break;
+                case "Flashcards":
+                    p.drawRoundRect(8, 12, 18, 16, 3, 3);
+                    p.drawLine(13, 8, 30, 8); p.drawLine(30, 8, 30, 24);
+                    p.drawLine(13, 20, 21, 20); break;
+                case "My Quiz Results":
+                    p.drawLine(9, 29, 30, 29); p.drawRect(11, 21, 4, 8);
+                    p.drawRect(18, 15, 4, 14); p.drawRect(25, 9, 4, 20); break;
+                default:
+                    p.drawRoundRect(9, 9, 20, 20, 4, 4);
+                    p.drawLine(14, 19, 24, 19); p.drawLine(19, 14, 19, 24);
+            }
+            p.dispose();
+        }
     }
 }

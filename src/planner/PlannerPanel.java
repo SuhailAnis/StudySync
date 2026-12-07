@@ -21,7 +21,7 @@ public class PlannerPanel extends JPanel {
     private JTable taskTable;
     private AbstractTableModel tableModel;
     private StudyItem[] displayedTasks = new StudyItem[0];
-    private JLabel statsLabel;
+    private JLabel totalLabel, pendingLabel, completedLabel;
 
     public PlannerPanel(String studentId) {
         manager = new StudyPlannerManager(studentId);
@@ -41,19 +41,28 @@ public class PlannerPanel extends JPanel {
     }
 
     private JPanel createHeaderPanel() {
-        JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(Theme.BACKGROUND);
-
-        JLabel title = new JLabel("Study Planner & Task Management");
+        JPanel header = new JPanel(new BorderLayout(0, 10));
+        header.setOpaque(false);
+        JPanel heading = new JPanel(new GridLayout(2, 1, 0, 3));
+        heading.setOpaque(false);
+        JLabel title = new JLabel("Study Planner");
         title.setFont(Theme.TITLE_FONT);
         title.setForeground(Theme.TEXT);
-
-        statsLabel = new JLabel("Total: 0 | Pending: 0 | Completed: 0");
-        statsLabel.setFont(new Font("Arial", Font.BOLD, 14));
-        statsLabel.setForeground(Theme.PRIMARY);
-
-        header.add(title, BorderLayout.WEST);
-        header.add(statsLabel, BorderLayout.EAST);
+        JLabel subtitle = new JLabel("Organise your subjects, assignments and exam preparation.");
+        subtitle.setFont(Theme.BODY_FONT);
+        subtitle.setForeground(Theme.SECONDARY_TEXT);
+        heading.add(title);
+        heading.add(subtitle);
+        totalLabel = new JLabel("0");
+        pendingLabel = new JLabel("0");
+        completedLabel = new JLabel("0");
+        JPanel stats = new JPanel(new GridLayout(1, 3, 10, 0));
+        stats.setOpaque(false);
+        stats.add(statCard("Total tasks", totalLabel));
+        stats.add(statCard("Pending", pendingLabel));
+        stats.add(statCard("Completed", completedLabel));
+        header.add(heading, BorderLayout.NORTH);
+        header.add(stats, BorderLayout.CENTER);
         return header;
     }
 
@@ -61,20 +70,23 @@ public class PlannerPanel extends JPanel {
         JPanel center = new JPanel(new BorderLayout(15, 15));
         center.setBackground(Theme.BACKGROUND);
 
-        center.add(createFormCard(), BorderLayout.WEST);
+        JScrollPane formScroll = new JScrollPane(createFormCard());
+        formScroll.setBorder(null);
+        formScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        formScroll.getViewport().setBackground(Theme.BACKGROUND);
+        formScroll.setPreferredSize(new Dimension(300, 0));
+        formScroll.getVerticalScrollBar().setUnitIncrement(16);
+        center.add(formScroll, BorderLayout.WEST);
         center.add(createTableCard(), BorderLayout.CENTER);
         return center;
     }
 
     private JPanel createFormCard() {
-        JPanel card = new JPanel();
+        JPanel card = new RoundedCard();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBackground(Theme.WHITE);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1),
-                new EmptyBorder(15, 15, 15, 15)
-        ));
-        card.setPreferredSize(new Dimension(290, 0));
+        card.setBorder(new EmptyBorder(15, 15, 15, 15));
+        
 
         JLabel subHeader = new JLabel("Manage Subjects");
         subHeader.setFont(new Font("Arial", Font.BOLD, 15));
@@ -83,12 +95,15 @@ public class PlannerPanel extends JPanel {
 
         JPanel subRow = new JPanel(new BorderLayout(5, 0));
         subRow.setBackground(Theme.WHITE);
-        subRow.setMaximumSize(new Dimension(260, 30));
+        subRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        subRow.setPreferredSize(new Dimension(260, 34));
         subRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         newSubjectField = new JTextField();
-        JButton addSubBtn = new JButton("Add");
-        addSubBtn.setBackground(Theme.PRIMARY);
+        styleField(newSubjectField);
+        JButton addSubBtn = Theme.createButton("Add");
+        addSubBtn.setBackground(Theme.ACCENT);
+        addSubBtn.setPreferredSize(new Dimension(65, 34));
         addSubBtn.setForeground(Color.WHITE);
         addSubBtn.setFocusPainted(false);
         addSubBtn.addActionListener(e -> handleAddSubject());
@@ -120,13 +135,13 @@ public class PlannerPanel extends JPanel {
             }
         });
 
-        JButton addTaskBtn = new JButton("+ Add Study Task");
-        addTaskBtn.setBackground(Theme.PRIMARY);
+        JButton addTaskBtn = Theme.createButton("+ Add Study Task");
+        addTaskBtn.setBackground(Theme.ACCENT);
         addTaskBtn.setForeground(Color.WHITE);
         addTaskBtn.setFont(new Font("Arial", Font.BOLD, 13));
         addTaskBtn.setFocusPainted(false);
         addTaskBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
-        addTaskBtn.setMaximumSize(new Dimension(260, 35));
+        addTaskBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
         addTaskBtn.addActionListener(e -> handleAddTask());
 
         card.add(subHeader);
@@ -159,7 +174,11 @@ public class PlannerPanel extends JPanel {
     private void addFormField(JPanel parent, JLabel label, JComponent field) {
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
-        field.setMaximumSize(new Dimension(260, 28));
+        styleField(field);
+        field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        field.setPreferredSize(new Dimension(250, 34));
+        label.setFont(Theme.BODY_FONT);
+        label.setForeground(Theme.TEXT);
         parent.add(label);
         parent.add(Box.createVerticalStrut(3));
         parent.add(field);
@@ -167,12 +186,10 @@ public class PlannerPanel extends JPanel {
     }
 
     private JPanel createTableCard() {
-        JPanel card = new JPanel(new BorderLayout(10, 10));
+        JPanel card = new RoundedCard();
+        card.setLayout(new BorderLayout(10, 10));
         card.setBackground(Theme.WHITE);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Color.LIGHT_GRAY, 1),
-                new EmptyBorder(15, 15, 15, 15)
-        ));
+        card.setBorder(new EmptyBorder(15, 15, 15, 15));
 
         String[] columns = {"ID", "Type", "Subject", "Task Title", "Deadline", "Priority", "Details", "Status"};
         tableModel = new AbstractTableModel() {
@@ -214,24 +231,47 @@ public class PlannerPanel extends JPanel {
         };
 
         taskTable = new JTable(tableModel);
-        taskTable.setRowHeight(26);
+        taskTable.setRowHeight(36);
+        taskTable.setBackground(Theme.WHITE);
+        taskTable.setForeground(Theme.TEXT);
+        taskTable.setSelectionBackground(Theme.LIGHT_SAGE);
+        taskTable.setSelectionForeground(Theme.TEXT);
+        taskTable.setGridColor(Theme.BORDER);
+        taskTable.setShowVerticalLines(false);
+        taskTable.setFillsViewportHeight(true);
+        taskTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        taskTable.getTableHeader().setReorderingAllowed(false);
+        taskTable.getTableHeader().setBackground(Theme.LIGHT_SAGE);
+        taskTable.getTableHeader().setForeground(Theme.TEXT);
+        taskTable.getTableHeader().setPreferredSize(new Dimension(0, 36));
+        int[] widths = {65, 100, 150, 190, 110, 80, 180, 100};
+        for (int i = 0; i < widths.length; i++) {
+            taskTable.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
         taskTable.setFont(new Font("Arial", Font.PLAIN, 13));
         taskTable.getTableHeader().setFont(new Font("Arial", Font.BOLD, 13));
         taskTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         JScrollPane scrollPane = new JScrollPane(taskTable);
+        scrollPane.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        scrollPane.getViewport().setBackground(Theme.WHITE);
+        scrollPane.setMinimumSize(new Dimension(0, 0));
+        JLabel tableTitle = new JLabel("My study tasks");
+        tableTitle.setFont(Theme.HEADING_FONT);
+        tableTitle.setForeground(Theme.TEXT);
+        card.add(tableTitle, BorderLayout.NORTH);
 
-        JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        JPanel actionBar = new JPanel(new GridLayout(1, 2, 8, 0));
         actionBar.setBackground(Theme.WHITE);
 
-        JButton toggleBtn = new JButton("Toggle Completed");
-        toggleBtn.setBackground(new Color(40, 167, 69));
+        JButton toggleBtn = Theme.createButton("Toggle Completed");
+        toggleBtn.setBackground(Theme.ACCENT);
         toggleBtn.setForeground(Color.WHITE);
         toggleBtn.setFocusPainted(false);
         toggleBtn.addActionListener(e -> handleToggleComplete());
 
-        JButton deleteBtn = new JButton("Delete Selected");
-        deleteBtn.setBackground(new Color(220, 53, 69));
+        JButton deleteBtn = Theme.createButton("Delete Selected");
+        deleteBtn.setBackground(Theme.ERROR);
         deleteBtn.setForeground(Color.WHITE);
         deleteBtn.setFocusPainted(false);
         deleteBtn.addActionListener(e -> handleDeleteTask());
@@ -302,8 +342,46 @@ public class PlannerPanel extends JPanel {
     private void refreshTableAndStats() {
         displayedTasks = manager.getAllTasks();
         tableModel.fireTableDataChanged();
-        statsLabel.setText("Total: " + manager.getTaskCount() +
-                " | Pending: " + manager.getPendingCount() +
-                " | Completed: " + manager.getCompletedCount());
+        totalLabel.setText(String.valueOf(manager.getTaskCount()));
+        pendingLabel.setText(String.valueOf(manager.getPendingCount()));
+        completedLabel.setText(String.valueOf(manager.getCompletedCount()));
+    }
+    private JPanel statCard(String title, JLabel value) {
+        JPanel card = new RoundedCard();
+        card.setLayout(new GridLayout(2, 1, 0, 4));
+        card.setBorder(new EmptyBorder(10, 14, 10, 14));
+        JLabel label = new JLabel(title);
+        label.setFont(Theme.BODY_FONT);
+        label.setForeground(Theme.SECONDARY_TEXT);
+        value.setFont(Theme.TITLE_FONT);
+        value.setForeground(Theme.ACCENT);
+        card.add(label);
+        card.add(value);
+        return card;
+    }
+
+    private void styleField(JComponent field) {
+        field.setFont(Theme.BODY_FONT);
+        field.setForeground(Theme.TEXT);
+        field.setBackground(Theme.WHITE);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                new javax.swing.border.LineBorder(Theme.BORDER, 1, true),
+                new EmptyBorder(4, 8, 4, 8)));
+    }
+
+    private static class RoundedCard extends JPanel {
+        RoundedCard() { setOpaque(false); }
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(Theme.WHITE);
+            g2.fillRoundRect(0, 0, getWidth()-1, getHeight()-1, 16, 16);
+            g2.setColor(Theme.BORDER);
+            g2.drawRoundRect(0, 0, getWidth()-1, getHeight()-1, 16, 16);
+            g2.dispose();
+        }
     }
 }

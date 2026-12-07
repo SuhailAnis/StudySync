@@ -1,4 +1,3 @@
-
 package studysync;
 
 import java.awt.*;
@@ -6,14 +5,25 @@ import javax.swing.*;
 
 public class Theme {
 
-    // Shared colours
-    public static final Color PRIMARY = Color.decode("#142D43");
-    public static final Color ACCENT = Color.decode("#168477");
-    public static final Color BACKGROUND = Color.decode("#F1F5F9");
+    // Shared Sage Green colours
+    public static final Color PRIMARY = Color.decode("#263D35");
+    public static final Color ACCENT = Color.decode("#42735B");
+    public static final Color BACKGROUND = Color.decode("#F3F7F3");
     public static final Color WHITE = Color.WHITE;
-    public static final Color TEXT = Color.decode("#142D43");
-    public static final Color SECONDARY_TEXT = Color.decode("#64748B");
-    public static final Color SELECTED = Color.decode("#24566A");
+    public static final Color TEXT = Color.decode("#263D35");
+    public static final Color SECONDARY_TEXT = Color.decode("#64786D");
+    public static final Color SELECTED = Color.decode("#365746");
+
+    // Additional theme colours
+    public static final Color SAGE = Color.decode("#659A80");
+    public static final Color LIGHT_SAGE = Color.decode("#DCE9DF");
+    public static final Color BORDER = Color.decode("#D1DED5");
+    public static final Color HOVER = Color.decode("#365F4B");
+
+    // Status colours
+    public static final Color SUCCESS = Color.decode("#42735B");
+    public static final Color WARNING = Color.decode("#B7791F");
+    public static final Color ERROR = Color.decode("#B91C1C");
 
     // Shared fonts
     public static final Font TITLE_FONT =
@@ -51,4 +61,3 @@ public class Theme {
         return button;
     }
 }
-
