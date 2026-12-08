@@ -9,12 +9,17 @@ public class RegisterPage extends JFrame {
     private JTextField nameField, emailField;
     private JPasswordField passwordField, confirmPasswordField;
     private final AccountManager accountManager;
+    private AccountRole selectedRole = AccountRole.STUDENT;
+    private JPasswordField invitationField;
+    private JPanel invitationPanel;
+    private JButton registerButton;
+    private JToggleButton studentRole, teacherRole;
 
     public RegisterPage(AccountManager accountManager) {
         this.accountManager = accountManager;
         setTitle("StudySync - Registration");
-        setSize(950, 760);
-        setMinimumSize(new Dimension(820, 740));
+        setSize(1000, 850);
+        setMinimumSize(new Dimension(820, 650));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new GridLayout(1, 2));
@@ -58,6 +63,22 @@ public class RegisterPage extends JFrame {
         form.add(Box.createVerticalStrut(8));
         form.add(label("Join StudySync today.", Theme.BODY_FONT, Theme.SECONDARY_TEXT));
         form.add(Box.createVerticalStrut(18));
+        JPanel roles = new JPanel(new GridLayout(1, 2, 12, 0));
+        roles.setOpaque(false);
+        roles.setMaximumSize(new Dimension(Integer.MAX_VALUE, 76));
+        roles.setPreferredSize(new Dimension(360, 76));
+        studentRole = roleButton("Student", "Learn &amp; achieve");
+        teacherRole = roleButton("Teacher", "Teach &amp; manage");
+        ButtonGroup group = new ButtonGroup();
+        group.add(studentRole);
+        group.add(teacherRole);
+        studentRole.setSelected(true);
+        studentRole.addActionListener(e -> selectRole(AccountRole.STUDENT));
+        teacherRole.addActionListener(e -> selectRole(AccountRole.TEACHER));
+        roles.add(studentRole);
+        roles.add(teacherRole);
+        form.add(roles);
+        form.add(Box.createVerticalStrut(16));
         nameField = new JTextField();
         emailField = new JTextField();
         passwordField = new JPasswordField();
@@ -66,6 +87,13 @@ public class RegisterPage extends JFrame {
         addField(form, "Email address", emailField);
         addField(form, "Password", passwordField);
         addField(form, "Confirm password", confirmPasswordField);
+        invitationField = new JPasswordField();
+        invitationPanel = column(Theme.BACKGROUND, 0);
+        addField(invitationPanel, "Teacher invitation code", invitationField);
+        invitationPanel.add(label("Required for teacher registration.", Theme.BODY_FONT, Theme.SECONDARY_TEXT));
+        invitationPanel.add(Box.createVerticalStrut(10));
+        invitationPanel.setVisible(false);
+        form.add(invitationPanel);
         JCheckBox showPassword = new JCheckBox("Show passwords");
         showPassword.setOpaque(false);
         showPassword.setForeground(Theme.TEXT);
@@ -78,7 +106,7 @@ public class RegisterPage extends JFrame {
         });
         form.add(showPassword);
         form.add(Box.createVerticalStrut(12));
-        JButton registerButton = roundedButton("Create Account", false);
+        registerButton = roundedButton("Create Student Account", false);
         registerButton.addActionListener(e -> register());
         form.add(registerButton);
         form.add(Box.createVerticalStrut(14));
@@ -91,8 +119,48 @@ public class RegisterPage extends JFrame {
         for (Component c : branding.getComponents()) if (c instanceof JComponent) ((JComponent)c).setAlignmentX(Component.LEFT_ALIGNMENT);
         for (Component c : form.getComponents()) if (c instanceof JComponent) ((JComponent)c).setAlignmentX(Component.LEFT_ALIGNMENT);
         add(branding);
-        add(form);
+        JScrollPane scroll = new JScrollPane(form);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        add(scroll);
         getRootPane().setDefaultButton(registerButton);
+    }
+
+    private JToggleButton roleButton(String title, String subtitle) {
+        JToggleButton button = new JToggleButton("<html><center><b>" + title + "</b><br>" + subtitle + "</center></html>") {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D p = (Graphics2D) g.create();
+                p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                p.setColor(isSelected() ? Theme.LIGHT_SAGE : Theme.WHITE);
+                p.fillRoundRect(1, 1, getWidth()-3, getHeight()-3, 16, 16);
+                p.setColor(isSelected() ? Theme.ACCENT : Theme.BORDER);
+                p.setStroke(new BasicStroke(isSelected() ? 2f : 1f));
+                p.drawRoundRect(1, 1, getWidth()-3, getHeight()-3, 16, 16);
+                p.dispose();
+                super.paintComponent(g);
+            }
+        };
+        button.setContentAreaFilled(false);
+        button.setOpaque(false);
+        button.setBorderPainted(false);
+        button.setFont(Theme.BODY_FONT);
+        button.setForeground(Theme.TEXT);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.getAccessibleContext().setAccessibleName(title);
+        return button;
+    }
+
+    private void selectRole(AccountRole role) {
+        selectedRole = role;
+        boolean teacher = role == AccountRole.TEACHER;
+        invitationPanel.setVisible(teacher);
+        if (!teacher) invitationField.setText("");
+        registerButton.setText(teacher ? "Create Teacher Account" : "Create Student Account");
+        studentRole.repaint();
+        teacherRole.repaint();
+        invitationPanel.getParent().revalidate();
+        invitationPanel.getParent().repaint();
     }
 
     private JPanel column(Color background, int padding) {
@@ -190,13 +258,24 @@ public class RegisterPage extends JFrame {
             if (!password.equals(confirmPassword)) {
                 throw new IllegalArgumentException("Passwords do not match.");
             }
-            Student student = accountManager.register(name, email, password);
-            JOptionPane.showMessageDialog(this, "Account created successfully!\nYour Student ID: " + student.getStudentId(), "Registration Successful", JOptionPane.INFORMATION_MESSAGE);
+            Account account;
+            if (selectedRole == AccountRole.TEACHER) {
+                char[] code = invitationField.getPassword();
+                try {
+                    account = accountManager.registerTeacher(name, email, password, new String(code));
+                } finally {
+                    java.util.Arrays.fill(code, '\0');
+                    invitationField.setText("");
+                }
+            } else {
+                account = accountManager.register(name, email, password);
+            }
+            JOptionPane.showMessageDialog(this, "Account created successfully!\nYour " + (selectedRole == AccountRole.TEACHER ? "Teacher" : "Student") + " ID: " + account.getAccountId(), "Registration Successful", JOptionPane.INFORMATION_MESSAGE);
             openLogin();
         } catch (IllegalArgumentException | IllegalStateException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Registration Failed", JOptionPane.ERROR_MESSAGE);
         } catch (IOException e) {
-            JOptionPane.showMessageDialog(this, "Unable to save student account.", "System Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Unable to save account.", "System Error", JOptionPane.ERROR_MESSAGE);
         } finally {
             java.util.Arrays.fill(passwordChars, '\0');
             java.util.Arrays.fill(confirmChars, '\0');

@@ -16,6 +16,7 @@ public class ManagePanel extends JPanel {
     };
 
     private final QuizManager manager;
+    private JTabbedPane tabs;
 
     private final Color borderColor =
             Theme.BORDER;
@@ -124,7 +125,7 @@ public class ManagePanel extends JPanel {
             .getColumn(3).setPreferredWidth(320);
 
         // Main tabs
-        JTabbedPane tabs = new JTabbedPane();
+        tabs = new JTabbedPane();
         tabs.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
             protected void installDefaults() {
                 super.installDefaults();
@@ -168,9 +169,7 @@ public class ManagePanel extends JPanel {
         add(tabs, BorderLayout.CENTER);
 
         // Back button
-        JButton backButton = roundedButton(
-            "Back to Learning Menu"
-        );
+        JButton backButton = roundedButton("Back to Dashboard");
 
         backButton.setBackground(Theme.PRIMARY);
         backButton.addActionListener(e -> onBack.run());
@@ -835,5 +834,14 @@ public class ManagePanel extends JPanel {
         b.setFont(Theme.BUTTON_FONT); b.setPreferredSize(new Dimension(160, 42));
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return b;
+    }
+    public void showQuestions() {
+        tabs.setSelectedIndex(0);
+        refresh();
+    }
+
+    public void showFlashcards() {
+        tabs.setSelectedIndex(1);
+        refresh();
     }
 }

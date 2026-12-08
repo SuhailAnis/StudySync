@@ -10,3 +10,7 @@ data/planner_tasks*.txt
 data/planner_subjects*.txt
 # Personal quiz results
 data/results.txt
+data/teachers.txt
+data/teachers-*.tmp
+data/teachers.txt
+data/teachers-*.tmp

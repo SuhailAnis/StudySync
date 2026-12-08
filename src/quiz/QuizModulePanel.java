@@ -90,38 +90,45 @@ public class QuizModulePanel extends JPanel {
 
         // Learning feature cards
         JPanel cards = new JPanel(
-            new GridLayout(2, 2, 20, 20)
+            new GridBagLayout()
         );
 
         cards.setOpaque(false);
+
+        GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = 0;
+        constraints.gridy = 0;
+        constraints.weightx = 1.0;
+        constraints.weighty = 1.0;
+        constraints.fill = GridBagConstraints.BOTH;
+        constraints.insets = new Insets(0, 0, 10, 10);
 
         cards.add(createFeatureCard(
             "Start Quiz",
             "Test your knowledge with interactive questions.",
             "Start Quiz",
             this::startQuiz
-        ));
+        ), constraints);
 
+        constraints.gridx = 1;
+        constraints.insets = new Insets(0, 10, 10, 0);
         cards.add(createFeatureCard(
             "Flashcards",
             "Revise important concepts at your own pace.",
             "Study Flashcards",
             this::startFlashcards
-        ));
+        ), constraints);
 
+        constraints.gridx = 0;
+        constraints.gridy = 1;
+        constraints.gridwidth = 2;
+        constraints.insets = new Insets(10, 0, 0, 0);
         cards.add(createFeatureCard(
             "My Quiz Results",
             "Review your scores and track your performance.",
             "View Results",
             this::showHistory
-        ));
-
-        cards.add(createFeatureCard(
-            "Manage Learning Content",
-            "Add, edit or remove questions and flashcards.",
-            "Manage Content",
-            () -> show(new ManagePanel(manager, this::showMenu))
-        ));
+        ), constraints);
 
         body.add(cards, BorderLayout.CENTER);
         menu.add(body, BorderLayout.CENTER);
